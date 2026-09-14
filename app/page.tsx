@@ -25,6 +25,9 @@ export default function Home() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <span className="text-xl font-black tracking-tight text-ink">Verse</span>
         <nav className="flex items-center gap-2">
+          <Link href="/about" className="hidden rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 sm:inline-block">
+            About
+          </Link>
           <Link href="/blog" className="hidden rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 sm:inline-block">
             Blog
           </Link>
@@ -126,6 +129,7 @@ export default function Home() {
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-faint">
         <span className="font-bold text-muted">Verse</span>
         <div className="flex gap-4">
+          <Link href="/about" className="transition hover:text-ink">About</Link>
           <Link href="/blog" className="transition hover:text-ink">Blog</Link>
           <Link href="/login" className="transition hover:text-ink">Log in</Link>
         </div>

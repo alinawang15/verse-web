@@ -34,6 +34,33 @@ function Content({ block }: { block: Block }) {
         ))}
       </ul>
     );
+  if (block.type === 'table')
+    return (
+      <div className="mt-6 overflow-x-auto">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b-2 border-line">
+              {block.headers.map((h, i) => (
+                <th key={i} className={'py-2 pr-4 font-extrabold text-ink ' + (i === 0 ? '' : 'text-center')}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, r) => (
+              <tr key={r} className="border-b border-line">
+                {row.map((cell, c) => (
+                  <td key={c} className={'py-2.5 pr-4 align-top ' + (c === 0 ? 'font-bold text-ink' : 'text-center text-muted')}>
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   return <p className="mt-4 text-[17px] leading-relaxed text-ink/90">{block.text}</p>;
 }
 

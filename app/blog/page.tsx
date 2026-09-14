@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function BlogIndex() {
   return (
     <main className="flex-1">
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-6 py-6">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <Link href="/" className="text-xl font-black tracking-tight text-ink">Verse</Link>
         <nav className="flex items-center gap-2">
           <Link href="/login" className="rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">Log in</Link>
@@ -25,7 +25,7 @@ export default function BlogIndex() {
         </nav>
       </header>
 
-      <section className="mx-auto w-full max-w-4xl px-6 pt-8 pb-20">
+      <section className="mx-auto w-full max-w-6xl px-6 pt-8 pb-20">
         <p className="micro-label mb-4 text-accent-ink">THE VERSE BLOG</p>
         <h1 className="text-4xl font-black tracking-tight text-ink sm:text-5xl">
           Read more, on purpose.
@@ -35,7 +35,7 @@ export default function BlogIndex() {
           will actually hit, and tracking your progress.
         </p>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {POSTS.map((p) => (
             <Link
               key={p.slug}
@@ -56,7 +56,7 @@ export default function BlogIndex() {
         </div>
       </section>
 
-      <footer className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-6 py-10 text-sm text-faint">
+      <footer className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-10 text-sm text-faint">
         <Link href="/" className="font-bold text-muted transition hover:text-ink">Verse</Link>
         <span>Built for people who read.</span>
       </footer>

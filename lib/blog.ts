@@ -4,7 +4,8 @@
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'h2'; text: string }
-  | { type: 'ul'; items: string[] };
+  | { type: 'ul'; items: string[] }
+  | { type: 'table'; headers: string[]; rows: string[][] };
 
 export type FAQ = { q: string; a: string };
 
@@ -141,6 +142,161 @@ export const POSTS: Post[] = [
       { q: 'What is the best app to track reading?', a: 'The best reading tracker is one that makes logging effortless and shows progress you care about. Verse focuses on fast session logging, streaks, normalized verse units across formats, and a social leaderboard.' },
       { q: 'Should I track pages or time?', a: 'Both are useful. Pages measure output and time measures effort. Verse captures both and also converts them into verses so different formats are comparable.' },
       { q: 'Does tracking reading help you read more?', a: 'Yes. Tracking creates a visible feedback loop and, when it is social, adds accountability. Both are strongly associated with sticking to a habit.' },
+    ],
+  },
+  {
+    slug: 'verse-vs-goodreads',
+    title: 'Verse vs. Goodreads: Which Reading Tracker Is Right for You?',
+    description:
+      'A fair comparison of Verse and Goodreads. Goodreads has the biggest catalog and review community; Verse focuses on session tracking, streaks, and racing friends on a weekly leaderboard.',
+    date: '2026-02-10',
+    readingTime: '6 min read',
+    tag: 'Compare',
+    answer:
+      'Choose Goodreads if you mainly want a huge book catalog, written reviews, and a large community. Choose Verse if you want to track reading sessions and time, keep a daily streak, measure progress in normalized units across formats, and compete with friends on a weekly leaderboard.',
+    body: [
+      { type: 'p', text: 'Goodreads and Verse both help you track reading, but they were built for different jobs. Goodreads is a catalog and review network. Verse is a habit and competition tracker, closer in spirit to Strava than to a book database.' },
+      { type: 'h2', text: 'What Goodreads is great at' },
+      { type: 'ul', items: [
+        'The largest book catalog and rating database, owned by Amazon.',
+        'Written reviews and a big, established community.',
+        'Shelves for organizing what you have read, are reading, and want to read.',
+        'An annual Reading Challenge based on number of books finished.',
+      ] },
+      { type: 'p', text: 'Where Goodreads is thinner is in the day-to-day habit loop. It does not track how long you read, it has limited stats, and its social features are built around reviews rather than friendly competition.' },
+      { type: 'h2', text: 'What Verse is built for' },
+      { type: 'ul', items: [
+        'A live reading timer and quick manual logging for individual sessions.',
+        'Daily streaks and milestone badges that reward consistency.',
+        'Verses, a normalized unit where one verse equals 250 words, so paperback, Kindle, and audiobook progress are directly comparable.',
+        'A weekly leaderboard, a friend feed, and props on each other’s sessions.',
+      ] },
+      { type: 'h2', text: 'Side by side' },
+      { type: 'table', headers: ['Feature', 'Verse', 'Goodreads'], rows: [
+        ['Book catalog', 'Open Library search', 'Very large'],
+        ['Written reviews', 'Notes per session', 'Yes, extensive'],
+        ['Reading timer', 'Yes, live timer', 'No'],
+        ['Session tracking', 'Yes', 'No'],
+        ['Daily streaks', 'Yes', 'No'],
+        ['Normalized units across formats', 'Yes (verses)', 'No'],
+        ['Weekly leaderboard', 'Yes', 'No'],
+        ['Annual goal', 'Verses or books', 'Books only'],
+      ] },
+      { type: 'h2', text: 'The bottom line' },
+      { type: 'p', text: 'They are complementary as much as competing. Many readers keep Goodreads for discovery and reviews while using Verse for the daily habit: logging sessions, protecting a streak, and racing friends. You can import your Goodreads library into Verse in a couple of minutes to get started.' },
+    ],
+    faq: [
+      { q: 'Can I import my Goodreads library into Verse?', a: 'Yes. Export your library as a CSV from Goodreads, then upload it on the Verse import screen. Your finished, currently-reading, and want-to-read shelves come across.' },
+      { q: 'Does Goodreads track reading time?', a: 'No. Goodreads tracks books and progress by page or percent but does not have a built-in reading timer or session log. Verse adds both.' },
+      { q: 'Is Verse a Goodreads replacement?', a: 'It depends on what you use Goodreads for. For habit tracking and social competition, Verse can replace it. For a massive review catalog, Goodreads still leads, and many people use both.' },
+    ],
+  },
+  {
+    slug: 'verse-vs-storygraph',
+    title: 'Verse vs. The StoryGraph: A Reader’s Comparison',
+    description:
+      'Verse and The StoryGraph are both modern Goodreads alternatives. StoryGraph leans into mood and detailed stats; Verse leans into streaks, session tracking, and social competition.',
+    date: '2026-02-18',
+    readingTime: '5 min read',
+    tag: 'Compare',
+    answer:
+      'The StoryGraph is best if you want rich per-book stats, mood and pace tracking, and content warnings. Verse is best if you want a live reading timer, daily streaks, format-normalized progress, and a weekly leaderboard to compete with friends.',
+    body: [
+      { type: 'p', text: 'The StoryGraph and Verse are both independent, modern alternatives to Goodreads, and both are excellent. They just optimize for different kinds of reader.' },
+      { type: 'h2', text: 'The StoryGraph in brief' },
+      { type: 'p', text: 'The StoryGraph is loved for its analytics: mood tags, pace, page and genre breakdowns, content warnings, and flexible reading challenges. It is a fantastic tool for understanding what and how you read, and it imports cleanly from Goodreads.' },
+      { type: 'h2', text: 'Verse in brief' },
+      { type: 'p', text: 'Verse treats reading like a trackable, social sport. It centers on the act of reading a session at a time: start the timer, read, log it, keep your streak. Progress is measured in verses so every format is comparable, and a weekly leaderboard plus a friend feed add the accountability that keeps a habit alive.' },
+      { type: 'h2', text: 'Side by side' },
+      { type: 'table', headers: ['Feature', 'Verse', 'The StoryGraph'], rows: [
+        ['Detailed per-book stats', 'Core stats', 'Very detailed'],
+        ['Mood and pace tags', 'No', 'Yes'],
+        ['Content warnings', 'No', 'Yes'],
+        ['Live reading timer', 'Yes', 'No'],
+        ['Daily streaks', 'Yes', 'No'],
+        ['Weekly leaderboard', 'Yes', 'No'],
+        ['Friend feed and props', 'Yes', 'Limited'],
+        ['Normalized units across formats', 'Yes (verses)', 'No'],
+      ] },
+      { type: 'h2', text: 'Which should you pick?' },
+      { type: 'p', text: 'If your favorite part of reading is analyzing your taste and stats, The StoryGraph is a joy. If you struggle with consistency and want the pull of a streak and a little friendly competition, Verse is built for exactly that. They can also coexist, and both accept a Goodreads CSV import.' },
+    ],
+    faq: [
+      { q: 'Is Verse or The StoryGraph better?', a: 'Neither is universally better. The StoryGraph wins on detailed reading analytics and mood tracking; Verse wins on habit mechanics like streaks, a live timer, and a social leaderboard.' },
+      { q: 'Do both import from Goodreads?', a: 'Yes. Both The StoryGraph and Verse let you import a Goodreads library export CSV so you do not start from scratch.' },
+      { q: 'Does The StoryGraph have a leaderboard?', a: 'The StoryGraph focuses on personal stats and buddy reads rather than a competitive weekly leaderboard, which is a core feature of Verse.' },
+    ],
+  },
+  {
+    slug: 'best-goodreads-alternatives',
+    title: 'The Best Goodreads Alternatives in 2026',
+    description:
+      'Looking to leave or supplement Goodreads? Here are the best alternatives in 2026, from The StoryGraph to Fable to Verse, and how to choose based on what you want.',
+    date: '2026-02-26',
+    readingTime: '7 min read',
+    tag: 'Compare',
+    answer:
+      'The best Goodreads alternatives in 2026 are The StoryGraph for analytics, Fable for book clubs and social reading, Bookly for session timing, and Verse for streaks and competing with friends. The right pick depends on whether you want stats, community, or habit and competition.',
+    body: [
+      { type: 'p', text: 'Goodreads still has the biggest catalog, but many readers want a cleaner interface, better stats, or features it simply does not offer. Here are the strongest alternatives and who each one is for.' },
+      { type: 'h2', text: 'The StoryGraph, for analytics lovers' },
+      { type: 'p', text: 'Independent and beautifully data-rich, with mood and pace tags, content warnings, and detailed breakdowns. The best choice if you love understanding your reading taste.' },
+      { type: 'h2', text: 'Fable, for book clubs' },
+      { type: 'p', text: 'Fable centers on social reading and clubs, with curated lists and group discussions. A good pick if community and shared reading are what you are after.' },
+      { type: 'h2', text: 'Bookly, for session timing' },
+      { type: 'p', text: 'Bookly focuses on timing your reading sessions and building personal stats and quotes. Strong for solo tracking, though it is less social.' },
+      { type: 'h2', text: 'Verse, for streaks and competition' },
+      { type: 'p', text: 'Verse is the Strava-style option: a live reading timer, daily streaks, an annual verses goal, and a weekly leaderboard where you race the friends you follow. It is built to make reading a habit you keep, not just a log you fill in.' },
+      { type: 'h2', text: 'How they compare' },
+      { type: 'table', headers: ['App', 'Best for', 'Timer', 'Streaks', 'Leaderboard'], rows: [
+        ['The StoryGraph', 'Analytics and mood', 'No', 'No', 'No'],
+        ['Fable', 'Book clubs', 'No', 'No', 'No'],
+        ['Bookly', 'Solo session timing', 'Yes', 'Limited', 'No'],
+        ['Verse', 'Habit and competition', 'Yes', 'Yes', 'Yes'],
+      ] },
+      { type: 'p', text: 'All of these let you import a Goodreads CSV, so trying one is low-risk. If your goal is to actually read more, rather than just catalog what you read, an app with streaks and social accountability like Verse tends to move the needle most.' },
+    ],
+    faq: [
+      { q: 'What is the best free Goodreads alternative?', a: 'The StoryGraph and Verse both have capable free tiers. The StoryGraph is best for stats; Verse is best for streaks and competing with friends.' },
+      { q: 'Why do people leave Goodreads?', a: 'Common reasons include a dated interface, limited statistics, no reading timer, and social features built around reviews rather than habit and competition.' },
+      { q: 'Can I move my data off Goodreads?', a: 'Yes. Goodreads lets you export your library as a CSV, which The StoryGraph, Verse, and several other apps can import.' },
+    ],
+  },
+  {
+    slug: 'best-reading-tracker-apps',
+    title: 'The Best Reading Tracker Apps in 2026, Compared',
+    description:
+      'A comparison of the best reading tracker apps in 2026, including Goodreads, The StoryGraph, Bookly, Fable, and Verse, with a feature table to help you choose.',
+    date: '2026-03-05',
+    readingTime: '7 min read',
+    tag: 'Compare',
+    answer:
+      'The best reading tracker app depends on your goal. For the biggest catalog choose Goodreads, for analytics choose The StoryGraph, for solo session timing choose Bookly, for clubs choose Fable, and for streaks and competing with friends choose Verse.',
+    body: [
+      { type: 'p', text: 'A reading tracker should make logging effortless and show progress you care about. The best one for you depends on whether you value catalog, stats, community, or habit and competition. Here is how the leading apps in 2026 stack up.' },
+      { type: 'h2', text: 'The contenders' },
+      { type: 'ul', items: [
+        'Goodreads: the largest catalog and review community.',
+        'The StoryGraph: the best personal reading analytics.',
+        'Bookly: session timing and stats for solo readers.',
+        'Fable: social reading and book clubs.',
+        'Verse: streaks, a live timer, and a weekly leaderboard.',
+      ] },
+      { type: 'h2', text: 'Feature comparison' },
+      { type: 'table', headers: ['App', 'Catalog', 'Timer', 'Streaks', 'Leaderboard', 'Format-fair units'], rows: [
+        ['Goodreads', 'Very large', 'No', 'No', 'No', 'No'],
+        ['The StoryGraph', 'Large', 'No', 'No', 'No', 'No'],
+        ['Bookly', 'Manual', 'Yes', 'Limited', 'No', 'No'],
+        ['Fable', 'Curated', 'No', 'No', 'No', 'No'],
+        ['Verse', 'Open Library', 'Yes', 'Yes', 'Yes', 'Yes (verses)'],
+      ] },
+      { type: 'h2', text: 'What makes Verse different' },
+      { type: 'p', text: 'Verse is the only option on this list that combines a live reading timer, daily streaks, and a social leaderboard, and it measures progress in verses so every format competes fairly. If your real goal is to build a lasting reading habit, that combination of tracking and accountability is what tends to work.' },
+    ],
+    faq: [
+      { q: 'What is the best reading tracker app in 2026?', a: 'There is no single winner. Goodreads leads on catalog, The StoryGraph on analytics, and Verse on habit features like streaks, a live timer, and a competitive leaderboard.' },
+      { q: 'Is there a reading app like Strava?', a: 'Yes. Verse is built around the same idea as Strava: log each session, keep a streak, and compete with friends on a weekly leaderboard.' },
+      { q: 'Which reading app is best for building a habit?', a: 'Apps with streaks and social accountability are most effective for habit building. Verse is designed specifically around those mechanics.' },
     ],
   },
 ];
