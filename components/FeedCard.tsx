@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useQueryClient } from '@tanstack/react-query';
 import type { FeedItem } from '@/lib/social';
 import { giveProps, removeProps } from '@/lib/social';
 import { useAuth } from '@/lib/auth-context';
@@ -62,21 +63,37 @@ function headline(item: FeedItem, name: string) {
 
 export function FeedCard({ item }: { item: FeedItem }) {
   const { user } = useAuth();
+  const qc = useQueryClient();
   const [propped, setPropped] = useState(item.current_user_has_propped);
   const [count, setCount] = useState(item.props_count);
+  const [error, setError] = useState<string | null>(null);
   const m = item.metadata;
   const name = item.display_name ?? item.username ?? 'Reader';
   const showCover = item.event_type !== 'streak_milestone';
 
+  // Patch every cached feed/thread so the propped state survives navigation.
+  const patchCaches = (isPropped: boolean) => {
+    qc.setQueriesData<FeedItem[] | undefined>({ predicate: (q) => ['feed', 'profile-feed'].includes(q.queryKey[0] as string) }, (old) =>
+      old?.map((it) => (it.id === item.id ? { ...it, current_user_has_propped: isPropped, props_count: it.props_count + (isPropped ? 1 : -1) } : it))
+    );
+    qc.setQueriesData<FeedItem | null | undefined>({ predicate: (q) => q.queryKey[0] === 'feed-event' }, (old) =>
+      old && old.id === item.id ? { ...old, current_user_has_propped: isPropped, props_count: old.props_count + (isPropped ? 1 : -1) } : old
+    );
+  };
+
   const toggleProp = async () => {
     if (!user) return;
+    setError(null);
     const next = !propped;
     setPropped(next);
     setCount((c) => c + (next ? 1 : -1));
-    const ok = next ? await giveProps(user.id, item.id) : await removeProps(user.id, item.id);
-    if (!ok) {
+    const res = next ? await giveProps(user.id, item.id) : await removeProps(user.id, item.id);
+    if (res.ok) {
+      patchCaches(next);
+    } else {
       setPropped(!next);
       setCount((c) => c + (next ? -1 : 1));
+      setError(res.message);
     }
   };
 
@@ -144,6 +161,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
           {item.comments_count > 0 ? <span className="tabular">{item.comments_count}</span> : 'Comment'}
         </Link>
       </div>
+      {error ? <p className="mt-2 text-xs font-medium text-down">Couldn&rsquo;t save: {error}</p> : null}
     </article>
   );
 }

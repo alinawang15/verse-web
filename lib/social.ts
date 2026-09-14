@@ -174,28 +174,30 @@ async function enrichWithReflections(rows: FeedItem[]): Promise<FeedItem[]> {
 
 // ---------- Props ----------
 
-export async function giveProps(userId: string, feedEventId: string): Promise<boolean> {
+export type PropResult = { ok: true } | { ok: false; message: string };
+
+export async function giveProps(userId: string, feedEventId: string): Promise<PropResult> {
   const { error } = await supabase
     .from('props')
     .insert({ user_id: userId, feed_event_id: feedEventId });
   if (error && error.code !== '23505') {
-    console.warn('giveProps failed:', error.message);
-    return false;
+    console.warn('giveProps failed:', error.message, error);
+    return { ok: false, message: error.message };
   }
-  return true;
+  return { ok: true };
 }
 
-export async function removeProps(userId: string, feedEventId: string): Promise<boolean> {
+export async function removeProps(userId: string, feedEventId: string): Promise<PropResult> {
   const { error } = await supabase
     .from('props')
     .delete()
     .eq('user_id', userId)
     .eq('feed_event_id', feedEventId);
   if (error) {
-    console.warn('removeProps failed:', error.message);
-    return false;
+    console.warn('removeProps failed:', error.message, error);
+    return { ok: false, message: error.message };
   }
-  return true;
+  return { ok: true };
 }
 
 // ---------- Sessions ----------
