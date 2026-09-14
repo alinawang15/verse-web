@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const displayName = profile?.display_name ?? profile?.username ?? 'Reader';
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
+    <div className="flex min-h-dvh w-full">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface px-4 py-6 md:flex">
         <Link href="/feed" className="px-2 text-2xl font-black tracking-tight text-ink">
@@ -96,7 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-7 md:px-8 md:py-9">{children}</main>
+        <main className="w-full max-w-6xl flex-1 px-5 py-7 md:px-10 md:py-9">{children}</main>
       </div>
 
       {/* Mobile bottom tab bar */}

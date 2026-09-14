@@ -96,26 +96,33 @@ export async function getFeed(
 export async function getFeedEvent(eventId: string, viewerId: string): Promise<FeedItem | null> {
   const { data, error } = await supabase
     .from('feed_events')
-    .select(`
-      id, user_id, event_type, session_id, book_id, metadata, props_count, comments_count, created_at,
-      author:users (username, display_name, avatar_url)
-    `)
+    .select('id, user_id, event_type, session_id, book_id, metadata, props_count, comments_count, created_at')
     .eq('id', eventId)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error || !data) {
+    if (error) console.warn('getFeedEvent failed:', error.message);
+    return null;
+  }
   const row = data as Record<string, any>;
-  const propRes = await supabase
-    .from('props')
-    .select('user_id')
-    .eq('feed_event_id', eventId)
-    .eq('user_id', viewerId)
-    .maybeSingle();
+
+  // Fetch author + viewer's prop state separately (embeds on feed_events are
+  // unreliable because it has two FKs into different tables).
+  const [author, propRes] = await Promise.all([
+    getPublicUser(row.user_id),
+    supabase
+      .from('props')
+      .select('user_id')
+      .eq('feed_event_id', eventId)
+      .eq('user_id', viewerId)
+      .maybeSingle(),
+  ]);
+
   return {
     id: row.id,
     user_id: row.user_id,
-    username: row.author?.username ?? null,
-    display_name: row.author?.display_name ?? null,
-    avatar_url: row.author?.avatar_url ?? null,
+    username: author?.username ?? null,
+    display_name: author?.display_name ?? null,
+    avatar_url: author?.avatar_url ?? null,
     event_type: row.event_type,
     session_id: row.session_id,
     book_id: row.book_id,

@@ -50,7 +50,7 @@ export default function BookPage() {
   const pct = b.total_pages && b.total_pages > 0 ? Math.min(100, Math.round((current / b.total_pages) * 100)) : null;
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <Link href="/feed" className="text-sm font-bold text-muted hover:text-ink">
         ← Back
       </Link>

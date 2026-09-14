@@ -34,7 +34,7 @@ export default function LogPage() {
   };
 
   return (
-    <div>
+    <div className="mx-auto max-w-2xl">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-black tracking-tight text-ink">Log a session</h1>
         <div className="flex rounded-full border border-line bg-surface p-1 text-sm font-bold">

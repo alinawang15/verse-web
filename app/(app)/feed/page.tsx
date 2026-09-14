@@ -19,17 +19,25 @@ export default function FeedPage() {
     <div>
       <h1 className="text-3xl font-black tracking-tight text-ink">Feed</h1>
 
-      <div className="mt-6 space-y-3">
-        {isLoading ? (
-          [0, 1, 2].map((i) => <CardSkeleton key={i} />)
-        ) : isError ? (
-          <p className="text-sm text-down">Couldn&rsquo;t load your feed. Try again in a moment.</p>
-        ) : !data || data.length === 0 ? (
+      {isLoading ? (
+        <div className="mt-6 grid gap-3 lg:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </div>
+      ) : isError ? (
+        <p className="mt-6 text-sm text-down">Couldn&rsquo;t load your feed. Try again in a moment.</p>
+      ) : !data || data.length === 0 ? (
+        <div className="mt-6 max-w-2xl">
           <EmptyState />
-        ) : (
-          data.map((item) => <FeedCard key={item.id} item={item} />)
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="mt-6 grid items-start gap-3 lg:grid-cols-2">
+          {data.map((item) => (
+            <FeedCard key={item.id} item={item} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

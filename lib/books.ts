@@ -341,7 +341,7 @@ export async function getUserBook(userId: string, bookId: string): Promise<UserB
   const { data, error } = await supabase
     .from('user_books')
     .select(
-      'user_id, book_id, status, current_page, started_at, finished_at, total_time_minutes, average_pace, imported_at, import_source'
+      'user_id, book_id, status, current_page, started_at, finished_at, total_time_minutes, average_pace'
     )
     .eq('user_id', userId)
     .eq('book_id', bookId)
