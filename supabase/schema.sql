@@ -1,7 +1,8 @@
 -- Verse — combined schema (all migrations concatenated in order).
--- Paste this whole file into the Supabase SQL Editor and Run it ONCE
--- against the project, then reload the Table Editor.
--- Source: supabase/migrations/*.sql  (generated 2026-09-14)
+-- Paste this whole file into the Supabase SQL Editor and Run it ONCE.
+-- Idempotent: safe to re-run (policies are dropped-if-exists first, and
+-- the legacy props/comments session_id cutover is column-guarded).
+-- Generated 2026-09-14 from supabase/migrations/*.sql
 
 
 -- ============================================================
@@ -181,30 +182,37 @@ create index if not exists challenge_participants_user_idx
 -- ========== users ==========
 alter table public.users enable row level security;
 
+drop policy if exists "users readable by anyone" on public.users;
 create policy "users readable by anyone"
   on public.users for select using (true);
 
+drop policy if exists "users insert own row" on public.users;
 create policy "users insert own row"
   on public.users for insert with check (auth.uid() = id);
 
+drop policy if exists "users update own row" on public.users;
 create policy "users update own row"
   on public.users for update using (auth.uid() = id) with check (auth.uid() = id);
 
 -- ========== books ==========
 alter table public.books enable row level security;
 
+drop policy if exists "books readable by anyone" on public.books;
 create policy "books readable by anyone"
   on public.books for select using (true);
 
+drop policy if exists "authenticated users can insert books" on public.books;
 create policy "authenticated users can insert books"
   on public.books for insert to authenticated with check (true);
 
 -- ========== user_books ==========
 alter table public.user_books enable row level security;
 
+drop policy if exists "user_books readable by anyone" on public.user_books;
 create policy "user_books readable by anyone"
   on public.user_books for select using (true);
 
+drop policy if exists "user_books write own" on public.user_books;
 create policy "user_books write own"
   on public.user_books for all
   using (auth.uid() = user_id)
@@ -213,9 +221,11 @@ create policy "user_books write own"
 -- ========== reading_sessions ==========
 alter table public.reading_sessions enable row level security;
 
+drop policy if exists "sessions readable by anyone" on public.reading_sessions;
 create policy "sessions readable by anyone"
   on public.reading_sessions for select using (true);
 
+drop policy if exists "sessions write own" on public.reading_sessions;
 create policy "sessions write own"
   on public.reading_sessions for all
   using (auth.uid() = user_id)
@@ -224,21 +234,26 @@ create policy "sessions write own"
 -- ========== follows ==========
 alter table public.follows enable row level security;
 
+drop policy if exists "follows readable by anyone" on public.follows;
 create policy "follows readable by anyone"
   on public.follows for select using (true);
 
+drop policy if exists "follows insert own" on public.follows;
 create policy "follows insert own"
   on public.follows for insert with check (auth.uid() = follower_id);
 
+drop policy if exists "follows delete own" on public.follows;
 create policy "follows delete own"
   on public.follows for delete using (auth.uid() = follower_id);
 
 -- ========== props ==========
 alter table public.props enable row level security;
 
+drop policy if exists "props readable by anyone" on public.props;
 create policy "props readable by anyone"
   on public.props for select using (true);
 
+drop policy if exists "props write own" on public.props;
 create policy "props write own"
   on public.props for all
   using (auth.uid() = user_id)
@@ -247,9 +262,11 @@ create policy "props write own"
 -- ========== comments ==========
 alter table public.comments enable row level security;
 
+drop policy if exists "comments readable by anyone" on public.comments;
 create policy "comments readable by anyone"
   on public.comments for select using (true);
 
+drop policy if exists "comments write own" on public.comments;
 create policy "comments write own"
   on public.comments for all
   using (auth.uid() = user_id)
@@ -258,14 +275,17 @@ create policy "comments write own"
 -- ========== challenges ==========
 alter table public.challenges enable row level security;
 
+drop policy if exists "public challenges readable" on public.challenges;
 create policy "public challenges readable"
   on public.challenges for select
   using (is_public or creator_id = auth.uid());
 
+drop policy if exists "challenges insert own" on public.challenges;
 create policy "challenges insert own"
   on public.challenges for insert
   with check (auth.uid() = creator_id);
 
+drop policy if exists "challenges update own" on public.challenges;
 create policy "challenges update own"
   on public.challenges for update
   using (auth.uid() = creator_id)
@@ -274,9 +294,11 @@ create policy "challenges update own"
 -- ========== challenge_participants ==========
 alter table public.challenge_participants enable row level security;
 
+drop policy if exists "participants readable by anyone" on public.challenge_participants;
 create policy "participants readable by anyone"
   on public.challenge_participants for select using (true);
 
+drop policy if exists "participants write own" on public.challenge_participants;
 create policy "participants write own"
   on public.challenge_participants for all
   using (auth.uid() = user_id)
@@ -285,9 +307,11 @@ create policy "participants write own"
 -- ========== user_badges ==========
 alter table public.user_badges enable row level security;
 
+drop policy if exists "badges readable by anyone" on public.user_badges;
 create policy "badges readable by anyone"
   on public.user_badges for select using (true);
 
+drop policy if exists "badges insert own" on public.user_badges;
 create policy "badges insert own"
   on public.user_badges for insert
   with check (auth.uid() = user_id);
@@ -490,9 +514,11 @@ create index if not exists notifications_user_created_idx
 
 alter table public.notifications enable row level security;
 
+drop policy if exists "notifications readable by owner" on public.notifications;
 create policy "notifications readable by owner"
   on public.notifications for select using (auth.uid() = user_id);
 
+drop policy if exists "notifications update own (read state)" on public.notifications;
 create policy "notifications update own (read state)"
   on public.notifications for update
   using (auth.uid() = user_id)
@@ -510,9 +536,11 @@ create table if not exists public.push_tokens (
 
 alter table public.push_tokens enable row level security;
 
+drop policy if exists "push_tokens select own" on public.push_tokens;
 create policy "push_tokens select own"
   on public.push_tokens for select using (auth.uid() = user_id);
 
+drop policy if exists "push_tokens write own" on public.push_tokens;
 create policy "push_tokens write own"
   on public.push_tokens for all
   using (auth.uid() = user_id)
@@ -1501,6 +1529,7 @@ create table if not exists public.user_streaks (
 alter table public.user_streaks enable row level security;
 
 drop policy if exists "user_streaks readable to anyone authenticated" on public.user_streaks;
+drop policy if exists "user_streaks readable to anyone authenticated" on public.user_streaks;
 create policy "user_streaks readable to anyone authenticated"
   on public.user_streaks for select
   using (auth.role() = 'authenticated');
@@ -1955,6 +1984,7 @@ create index if not exists feed_events_streak_milestone_idx
 alter table public.feed_events enable row level security;
 
 drop policy if exists "feed_events readable to follower or self" on public.feed_events;
+drop policy if exists "feed_events readable to follower or self" on public.feed_events;
 create policy "feed_events readable to follower or self"
   on public.feed_events for select using (
     user_id = auth.uid()
@@ -2047,19 +2077,35 @@ alter table public.props
 alter table public.comments
   add column if not exists feed_event_id uuid references public.feed_events(id) on delete cascade;
 
-update public.props p
-  set feed_event_id = fe.id
-  from public.feed_events fe
-  where p.feed_event_id is null
-    and fe.event_type = 'session'
-    and fe.session_id = p.session_id;
+-- Guarded on the legacy session_id column so this file is safe to re-run
+-- after the column has already been dropped (Supabase's SQL editor commits
+-- statement-by-statement, so a re-run must tolerate the post-cutover shape).
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'props' and column_name = 'session_id'
+  ) then
+    update public.props p
+      set feed_event_id = fe.id
+      from public.feed_events fe
+      where p.feed_event_id is null
+        and fe.event_type = 'session'
+        and fe.session_id = p.session_id;
+  end if;
 
-update public.comments c
-  set feed_event_id = fe.id
-  from public.feed_events fe
-  where c.feed_event_id is null
-    and fe.event_type = 'session'
-    and fe.session_id = c.session_id;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'comments' and column_name = 'session_id'
+  ) then
+    update public.comments c
+      set feed_event_id = fe.id
+      from public.feed_events fe
+      where c.feed_event_id is null
+        and fe.event_type = 'session'
+        and fe.session_id = c.session_id;
+  end if;
+end $$;
 
 -- Drop any rows that couldn't be mapped (shouldn't happen — backfill above
 -- covers every session — but guard against orphaned counters).
@@ -3464,6 +3510,7 @@ create index if not exists user_goals_user_year_idx
 alter table public.user_goals enable row level security;
 
 drop policy if exists "user_goals readable to self or follower" on public.user_goals;
+drop policy if exists "user_goals readable to self or follower" on public.user_goals;
 create policy "user_goals readable to self or follower"
   on public.user_goals for select using (
     user_id = auth.uid()
@@ -3474,13 +3521,16 @@ create policy "user_goals readable to self or follower"
   );
 
 drop policy if exists "user_goals writable to self" on public.user_goals;
+drop policy if exists "user_goals writable to self" on public.user_goals;
 create policy "user_goals writable to self"
   on public.user_goals for insert with check (user_id = auth.uid());
 
 drop policy if exists "user_goals updatable by self" on public.user_goals;
+drop policy if exists "user_goals updatable by self" on public.user_goals;
 create policy "user_goals updatable by self"
   on public.user_goals for update using (user_id = auth.uid());
 
+drop policy if exists "user_goals deletable by self" on public.user_goals;
 drop policy if exists "user_goals deletable by self" on public.user_goals;
 create policy "user_goals deletable by self"
   on public.user_goals for delete using (user_id = auth.uid());
@@ -3730,6 +3780,7 @@ create index if not exists reflection_questions_fallback_bucket_idx
 alter table public.reflection_questions enable row level security;
 
 drop policy if exists "reflection_questions readable to all" on public.reflection_questions;
+drop policy if exists "reflection_questions readable to all" on public.reflection_questions;
 create policy "reflection_questions readable to all"
   on public.reflection_questions for select using (true);
 
@@ -3750,9 +3801,11 @@ create index if not exists user_seen_questions_user_idx
 alter table public.user_seen_questions enable row level security;
 
 drop policy if exists "user_seen_questions self read" on public.user_seen_questions;
+drop policy if exists "user_seen_questions self read" on public.user_seen_questions;
 create policy "user_seen_questions self read"
   on public.user_seen_questions for select using (user_id = auth.uid());
 
+drop policy if exists "user_seen_questions self write" on public.user_seen_questions;
 drop policy if exists "user_seen_questions self write" on public.user_seen_questions;
 create policy "user_seen_questions self write"
   on public.user_seen_questions for insert with check (user_id = auth.uid());
@@ -3787,6 +3840,7 @@ alter table public.reflections enable row level security;
 
 -- Same visibility model as feed_events / sessions: self + people who follow you.
 drop policy if exists "reflections readable to self or follower" on public.reflections;
+drop policy if exists "reflections readable to self or follower" on public.reflections;
 create policy "reflections readable to self or follower"
   on public.reflections for select using (
     user_id = auth.uid()
@@ -3797,9 +3851,11 @@ create policy "reflections readable to self or follower"
   );
 
 drop policy if exists "reflections writable to self" on public.reflections;
+drop policy if exists "reflections writable to self" on public.reflections;
 create policy "reflections writable to self"
   on public.reflections for insert with check (user_id = auth.uid());
 
+drop policy if exists "reflections deletable by self" on public.reflections;
 drop policy if exists "reflections deletable by self" on public.reflections;
 create policy "reflections deletable by self"
   on public.reflections for delete using (user_id = auth.uid());
@@ -3875,6 +3931,10 @@ grant execute on function public.reflection_bucket(numeric) to authenticated;
 -- ---------- seed fallback questions -------------------------------------------
 -- 4 per progress bucket × 5 buckets = 20 generic fallbacks. Phrased to avoid
 -- assumptions about plot: open-ended prompts about the reader's experience.
+
+-- Idempotent re-seed: clear the generic fallbacks first so re-running this
+-- script doesn't accumulate duplicate rows (they have no natural unique key).
+delete from public.reflection_questions where source = 'fallback' and book_id is null;
 
 insert into public.reflection_questions (book_id, progress_bucket, question_text, source)
 values
@@ -3974,20 +4034,35 @@ alter table public.props
 alter table public.comments
   add column if not exists feed_event_id uuid references public.feed_events(id) on delete cascade;
 
--- Map any straggler rows (no-op when both tables are empty).
-update public.props p
-  set feed_event_id = fe.id
-  from public.feed_events fe
-  where p.feed_event_id is null
-    and fe.event_type = 'session'
-    and fe.session_id = p.session_id;
+-- Map any straggler rows (no-op when both tables are empty). Guarded on the
+-- legacy session_id column: on a fresh DB migration 12 already dropped it and
+-- did this mapping, so these are pure repair steps for half-applied prod DBs.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'props' and column_name = 'session_id'
+  ) then
+    update public.props p
+      set feed_event_id = fe.id
+      from public.feed_events fe
+      where p.feed_event_id is null
+        and fe.event_type = 'session'
+        and fe.session_id = p.session_id;
+  end if;
 
-update public.comments c
-  set feed_event_id = fe.id
-  from public.feed_events fe
-  where c.feed_event_id is null
-    and fe.event_type = 'session'
-    and fe.session_id = c.session_id;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'comments' and column_name = 'session_id'
+  ) then
+    update public.comments c
+      set feed_event_id = fe.id
+      from public.feed_events fe
+      where c.feed_event_id is null
+        and fe.event_type = 'session'
+        and fe.session_id = c.session_id;
+  end if;
+end $$;
 
 delete from public.props where feed_event_id is null;
 delete from public.comments where feed_event_id is null;

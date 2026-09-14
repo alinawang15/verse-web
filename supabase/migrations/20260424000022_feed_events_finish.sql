@@ -9,20 +9,35 @@ alter table public.props
 alter table public.comments
   add column if not exists feed_event_id uuid references public.feed_events(id) on delete cascade;
 
--- Map any straggler rows (no-op when both tables are empty).
-update public.props p
-  set feed_event_id = fe.id
-  from public.feed_events fe
-  where p.feed_event_id is null
-    and fe.event_type = 'session'
-    and fe.session_id = p.session_id;
+-- Map any straggler rows (no-op when both tables are empty). Guarded on the
+-- legacy session_id column: on a fresh DB migration 12 already dropped it and
+-- did this mapping, so these are pure repair steps for half-applied prod DBs.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'props' and column_name = 'session_id'
+  ) then
+    update public.props p
+      set feed_event_id = fe.id
+      from public.feed_events fe
+      where p.feed_event_id is null
+        and fe.event_type = 'session'
+        and fe.session_id = p.session_id;
+  end if;
 
-update public.comments c
-  set feed_event_id = fe.id
-  from public.feed_events fe
-  where c.feed_event_id is null
-    and fe.event_type = 'session'
-    and fe.session_id = c.session_id;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'comments' and column_name = 'session_id'
+  ) then
+    update public.comments c
+      set feed_event_id = fe.id
+      from public.feed_events fe
+      where c.feed_event_id is null
+        and fe.event_type = 'session'
+        and fe.session_id = c.session_id;
+  end if;
+end $$;
 
 delete from public.props where feed_event_id is null;
 delete from public.comments where feed_event_id is null;

@@ -187,6 +187,10 @@ grant execute on function public.reflection_bucket(numeric) to authenticated;
 -- 4 per progress bucket × 5 buckets = 20 generic fallbacks. Phrased to avoid
 -- assumptions about plot: open-ended prompts about the reader's experience.
 
+-- Idempotent re-seed: clear the generic fallbacks first so re-running this
+-- script doesn't accumulate duplicate rows (they have no natural unique key).
+delete from public.reflection_questions where source = 'fallback' and book_id is null;
+
 insert into public.reflection_questions (book_id, progress_bucket, question_text, source)
 values
   -- 0-15: just starting
