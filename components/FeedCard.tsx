@@ -10,6 +10,16 @@ import { formatVerses } from '@/lib/units';
 import { timeAgo } from '@/lib/time';
 import { Avatar } from './Avatar';
 import { Cover } from './Cover';
+import { ShareCardModal } from './ShareCardModal';
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <path d="M16 6l-4-4-4 4M12 2v13" />
+    </svg>
+  );
+}
 
 function ClapIcon({ filled }: { filled: boolean }) {
   return (
@@ -67,9 +77,11 @@ export function FeedCard({ item }: { item: FeedItem }) {
   const [propped, setPropped] = useState(item.current_user_has_propped);
   const [count, setCount] = useState(item.props_count);
   const [error, setError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const m = item.metadata;
   const name = item.display_name ?? item.username ?? 'Reader';
   const showCover = item.event_type !== 'streak_milestone';
+  const canShareCard = item.event_type === 'session' && !!m.book_title;
 
   // Patch every cached feed/thread so the propped state survives navigation.
   const patchCaches = (isPropped: boolean) => {
@@ -160,8 +172,19 @@ export function FeedCard({ item }: { item: FeedItem }) {
           <CommentIcon />
           {item.comments_count > 0 ? <span className="tabular">{item.comments_count}</span> : 'Comment'}
         </Link>
+        {canShareCard ? (
+          <button
+            onClick={() => setSharing(true)}
+            className="ml-auto flex items-center gap-1.5 text-sm font-bold text-muted transition hover:text-ink"
+          >
+            <ShareIcon />
+            Share
+          </button>
+        ) : null}
       </div>
       {error ? <p className="mt-2 text-xs font-medium text-down">Couldn&rsquo;t save: {error}</p> : null}
+
+      {sharing ? <ShareCardModal item={item} authorName={name} onClose={() => setSharing(false)} /> : null}
     </article>
   );
 }

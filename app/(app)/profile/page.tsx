@@ -59,9 +59,12 @@ export default function ProfilePage() {
       </div>
       {profile?.bio ? <p className="mt-3 text-sm leading-relaxed text-ink">{profile.bio}</p> : null}
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <Link href="/profile/edit" className="rounded-full border border-line px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">
           Edit profile
+        </Link>
+        <Link href="/import" className="rounded-full border border-line px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">
+          Import from Goodreads
         </Link>
         <button
           onClick={async () => {
