@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+ * Verse design system — light "paper" surface with a lime accent.
+ * Ported from the RN app's lib/theme.ts. Fonts: Archivo (display/body),
+ * JetBrains Mono (tabular numerics), wired via next/font in app/layout.tsx.
+ */
+
+@theme {
+  /* Surfaces */
+  --color-paper: #f6f6f4;
+  --color-surface: #ffffff;
+  --color-surface-2: #eeeeea;
+  --color-surface-hover: #e6e6e0;
+
+  /* Accent (lime) */
+  --color-accent: #c6f73a;
+  --color-accent-ink: #6b8f15;
+  --color-accent-fg: #0d0d0d;
+  --color-accent-soft: #eafac4;
+
+  /* Text */
+  --color-ink: #0d0d0d;
+  --color-muted: #6b6b68;
+  --color-faint: #a8a8a4;
+
+  /* Lines */
+  --color-line: rgba(13, 13, 13, 0.08);
+  --color-line-soft: rgba(13, 13, 13, 0.04);
+
+  /* Semantic */
+  --color-up: #22a06b;
+  --color-down: #e05430;
+  --color-warn: #e8a81c;
+
+  /* Medals */
+  --color-gold: #e0b84a;
+  --color-silver: #a8a8a4;
+  --color-bronze: #b88a5a;
+
+  /* Fonts (CSS vars injected by next/font) */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", monospace;
+
+  /* Radii */
+  --radius-card: 14px;
+
+  /* Container */
+  --breakpoint-app: 40rem;
+}
+
+html {
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv01", "cv03";
+}
+
+/* Uppercase micro-label helper (PAGES / SESSIONS / THIS WEEK). */
+.micro-label {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+/* Tabular mono numerals for stats/ranks. */
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Thin, unobtrusive scrollbars for the app chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-faint) transparent;
+}
