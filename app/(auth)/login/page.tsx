@@ -9,9 +9,18 @@ import { Button } from '@/components/ui/Button';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { signIn, signingIn, error, session, profile, loading } = useAuth();
+  const { signIn, resendConfirmation, signingIn, error, session, profile, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [resendNote, setResendNote] = useState<string | null>(null);
+
+  // Surface an error passed back from the email-confirmation callback.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get('error');
+    if (err) setNotice(err);
+  }, []);
 
   // Already signed in → move along.
   useEffect(() => {
@@ -20,9 +29,11 @@ export default function LoginPage() {
   }, [loading, session, profile, router]);
 
   const canSubmit = email.length > 3 && password.length >= 6 && !signingIn;
+  const unconfirmed = !!error && /not confirmed/i.test(error);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setNotice(null);
     try {
       await signIn({ email: email.trim(), password });
     } catch {
@@ -53,7 +64,22 @@ export default function LoginPage() {
         />
       </div>
 
+      {notice ? <p className="mt-3 text-sm font-medium text-warn">{notice}</p> : null}
       {error ? <p className="mt-3 text-sm font-medium text-down">{error}</p> : null}
+
+      {unconfirmed ? (
+        <button
+          type="button"
+          onClick={async () => {
+            const res = await resendConfirmation(email.trim());
+            setResendNote(res.ok ? 'Confirmation email sent — check your inbox.' : res.message);
+          }}
+          className="mt-2 text-sm font-extrabold text-accent-ink"
+        >
+          Resend confirmation email
+        </button>
+      ) : null}
+      {resendNote ? <p className="mt-2 text-sm text-muted">{resendNote}</p> : null}
 
       <Button type="submit" fullWidth loading={signingIn} disabled={!canSubmit} className="mt-5">
         Log in

@@ -9,11 +9,13 @@ import { Button } from '@/components/ui/Button';
 
 export default function SignupPage() {
   const router = useRouter();
-  const { signUp, signingIn, error, session, profile, loading } = useAuth();
+  const { signUp, resendConfirmation, signingIn, error, session, profile, loading } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resendNote, setResendNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (loading || !session) return;
@@ -30,16 +32,51 @@ export default function SignupPage() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await signUp({
+      const { needsConfirmation } = await signUp({
         email: email.trim(),
         password,
         username: username.trim().toLowerCase(),
         displayName: displayName.trim(),
       });
+      if (needsConfirmation) setSentTo(email.trim());
+      // Otherwise the session effect above redirects into onboarding.
     } catch {
       /* error surfaced from context */
     }
   };
+
+  if (sentTo) {
+    return (
+      <div>
+        <p className="micro-label mb-6 text-accent-ink">VERSE</p>
+        <h1 className="text-4xl font-black tracking-tight text-ink">Check your inbox</h1>
+        <p className="mt-3 text-muted">
+          We sent a confirmation link to{' '}
+          <strong className="font-bold text-ink">{sentTo}</strong>. Click it to activate your
+          account, then come back and log in.
+        </p>
+        <div className="mt-8 space-y-3">
+          <Button
+            variant="secondary"
+            fullWidth
+            onClick={async () => {
+              const res = await resendConfirmation(sentTo);
+              setResendNote(res.ok ? 'Sent again — check your inbox.' : res.message);
+            }}
+          >
+            Resend confirmation email
+          </Button>
+          <Link
+            href="/login"
+            className="block w-full py-1 text-center text-sm font-bold text-accent-ink"
+          >
+            Back to log in
+          </Link>
+        </div>
+        {resendNote ? <p className="mt-3 text-center text-sm text-muted">{resendNote}</p> : null}
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit}>

@@ -34,8 +34,9 @@ type AuthState = {
     password: string;
     username: string;
     displayName: string;
-  }) => Promise<void>;
+  }) => Promise<{ needsConfirmation: boolean }>;
   signIn: (args: { email: string; password: string }) => Promise<void>;
+  resendConfirmation: (email: string) => Promise<{ ok: true } | { ok: false; message: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (patch: ProfilePatch) => Promise<{ ok: true } | { ok: false; message: string }>;
@@ -53,8 +54,12 @@ async function ensureProfileRow(
 
   if (existing) return existing as Profile;
 
-  const username = extras?.username ?? user.email?.split('@')[0] ?? user.id.slice(0, 8);
-  const displayName = extras?.displayName ?? username;
+  // Fall back to metadata captured at signUp (survives the email-confirmation
+  // round-trip, where the confirming browser has no in-memory extras).
+  const meta = (user.user_metadata ?? {}) as { username?: string; display_name?: string };
+  const username =
+    extras?.username ?? meta.username ?? user.email?.split('@')[0] ?? user.id.slice(0, 8);
+  const displayName = extras?.displayName ?? meta.display_name ?? username;
 
   const { data, error } = await supabase
     .from('users')
@@ -76,8 +81,9 @@ const AuthContext = createContext<AuthState>({
   loading: true,
   signingIn: false,
   error: null,
-  signUp: async () => {},
+  signUp: async () => ({ needsConfirmation: false }),
   signIn: async () => {},
+  resendConfirmation: async () => ({ ok: false, message: 'not ready' }),
   signOut: async () => {},
   refreshProfile: async () => {},
   updateProfile: async () => ({ ok: false, message: 'not ready' }),
@@ -121,11 +127,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSigningIn(true);
     setError(null);
     try {
-      const { data, error: err } = await supabase.auth.signUp({ email, password });
+      const emailRedirectTo =
+        typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
+      const { data, error: err } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo,
+          // Stash the desired profile fields so the confirmation callback can
+          // create the row even though this browser never gets a session.
+          data: { username, display_name: displayName },
+        },
+      });
       if (err) throw err;
-      if (data.user) {
+      // If confirmation is required, there's no session yet — the users row is
+      // created after the emailed link lands on /auth/callback (or on first
+      // real sign-in). If confirmation is OFF, we have a session now.
+      if (data.session && data.user) {
         await ensureProfileRow(data.user, { username, displayName });
+        return { needsConfirmation: false };
       }
+      return { needsConfirmation: true };
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Sign-up failed';
       setError(message);
@@ -133,6 +155,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setSigningIn(false);
     }
+  }, []);
+
+  const resendConfirmation = useCallback<AuthState['resendConfirmation']>(async (email) => {
+    const emailRedirectTo =
+      typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
+    const { error: err } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo },
+    });
+    if (err) return { ok: false, message: err.message };
+    return { ok: true };
   }, []);
 
   const signIn = useCallback<AuthState['signIn']>(async ({ email, password }) => {
@@ -201,6 +235,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error,
         signUp,
         signIn,
+        resendConfirmation,
         signOut,
         refreshProfile,
         updateProfile,
