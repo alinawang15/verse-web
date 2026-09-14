@@ -1,10 +1,80 @@
-export default function Page() {
+'use client';
+
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/lib/auth-context';
+import { getFeed } from '@/lib/social';
+import { FeedCard } from '@/components/FeedCard';
+
+export default function FeedPage() {
+  const { user } = useAuth();
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['feed', user?.id],
+    queryFn: () => getFeed(user!.id),
+    enabled: !!user,
+  });
+
   return (
     <div>
       <h1 className="text-3xl font-black tracking-tight text-ink">Feed</h1>
-      <div className="mt-6 rounded-[14px] border border-dashed border-line bg-surface p-10 text-center">
-        <p className="micro-label text-faint">COMING IN THE NEXT PHASE</p>
-        <p className="mt-2 text-muted">This screen is being ported from the app.</p>
+
+      <div className="mt-6 space-y-3">
+        {isLoading ? (
+          [0, 1, 2].map((i) => <CardSkeleton key={i} />)
+        ) : isError ? (
+          <p className="text-sm text-down">Couldn&rsquo;t load your feed. Try again in a moment.</p>
+        ) : !data || data.length === 0 ? (
+          <EmptyState />
+        ) : (
+          data.map((item) => <FeedCard key={item.id} item={item} />)
+        )}
+      </div>
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-[14px] border border-dashed border-line bg-surface p-10 text-center">
+      <p className="text-lg font-extrabold text-ink">Your feed is quiet</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
+        Log your first reading session, or follow some friends to see what they&rsquo;re reading.
+      </p>
+      <div className="mt-5 flex justify-center gap-3">
+        <Link
+          href="/log"
+          className="rounded-full bg-accent px-5 py-2.5 text-sm font-extrabold text-accent-fg transition hover:brightness-105"
+        >
+          Log a session
+        </Link>
+        <Link
+          href="/leaderboard"
+          className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-surface-2"
+        >
+          Find friends
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className="animate-pulse rounded-[14px] border border-line bg-surface p-4">
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-surface-2" />
+        <div className="flex-1 space-y-2">
+          <div className="h-3 w-2/3 rounded bg-surface-2" />
+          <div className="h-2 w-16 rounded bg-surface-2" />
+        </div>
+      </div>
+      <div className="mt-3 flex gap-3">
+        <div className="h-20 w-14 rounded-md bg-surface-2" />
+        <div className="flex-1 space-y-2 pt-1">
+          <div className="h-4 w-24 rounded bg-surface-2" />
+          <div className="h-3 w-32 rounded bg-surface-2" />
+        </div>
       </div>
     </div>
   );
