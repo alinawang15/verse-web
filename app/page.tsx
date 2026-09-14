@@ -1,49 +1,60 @@
 import Link from "next/link";
+import { POSTS, formatPostDate } from "@/lib/blog";
+
+const STEPS = [
+  {
+    n: "01",
+    title: "Log a session",
+    body: "Hit the live timer or log manually. Verse records your pages, time, and pace the moment you close the book.",
+  },
+  {
+    n: "02",
+    title: "Keep your streak",
+    body: "Read a little every day and watch your streak grow. Daily goals and milestone badges keep the habit alive.",
+  },
+  {
+    n: "03",
+    title: "Race your friends",
+    body: "Follow friends, prop their sessions, and climb a weekly leaderboard. Reading, finally, a team sport.",
+  },
+];
 
 const FEATURES = [
   {
     label: "TRACK",
-    title: "Log every reading session",
-    body: "Pages, time, and pace, captured the moment you close the book. Your whole reading life, quantified.",
+    title: "Every session, quantified",
+    body: "Pages, time, and pace, captured automatically. A weekly total, an annual goal ring, and a heatmap of every page you have turned this year.",
   },
   {
     label: "COMPETE",
-    title: "Climb the leaderboard",
-    body: "Weekly rankings against the friends you follow. Reading, finally, a team sport.",
+    title: "A weekly leaderboard",
+    body: "Rankings against the friends you follow, refreshed every week. A little friendly competition does what willpower cannot.",
   },
   {
     label: "REFLECT",
-    title: "Build an unbroken streak",
-    body: "Daily streaks, annual goals, and a heatmap of every page you've turned this year.",
+    title: "Streaks and milestones",
+    body: "Daily streaks, milestone badges, and personal records. The visible chain you do not want to break.",
   },
 ];
 
 export default function Home() {
+  const posts = POSTS.slice(0, 3);
   return (
     <main className="flex-1">
       {/* Nav */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <span className="text-xl font-black tracking-tight text-ink">Verse</span>
-        <nav className="flex items-center gap-2">
-          <Link href="/about" className="hidden rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 sm:inline-block">
-            About
-          </Link>
-          <Link href="/blog" className="hidden rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 sm:inline-block">
-            Blog
-          </Link>
-          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">
-            Log in
-          </Link>
-          <Link href="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper transition hover:opacity-90">
-            Get started
-          </Link>
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <Link href="/about" className="hidden rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 sm:inline-block">About</Link>
+          <Link href="/blog" className="hidden rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 sm:inline-block">Blog</Link>
+          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">Log in</Link>
+          <Link href="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper transition hover:opacity-90">Get started</Link>
         </nav>
       </header>
 
       {/* Hero */}
       <section className="mx-auto w-full max-w-6xl px-6 pt-12 pb-20 sm:pt-16">
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          {/* Left: copy */}
           <div>
             <p className="micro-label mb-5 text-accent-ink">STRAVA FOR READERS</p>
             <h1 className="text-5xl font-black leading-[0.95] tracking-tight text-ink sm:text-6xl xl:text-7xl">
@@ -60,17 +71,13 @@ export default function Home() {
               race your friends up the weekly leaderboard.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href="/signup" className="rounded-full bg-accent px-6 py-3 text-base font-extrabold text-accent-fg shadow-sm transition hover:brightness-105">
-                Start reading →
-              </Link>
-              <Link href="/login" className="rounded-full border border-line px-6 py-3 text-base font-bold text-ink transition hover:bg-surface-2">
-                I have an account
-              </Link>
+              <Link href="/signup" className="rounded-full bg-accent px-6 py-3 text-base font-extrabold text-accent-fg shadow-sm transition hover:brightness-105">Start reading →</Link>
+              <Link href="/about" className="rounded-full border border-line px-6 py-3 text-base font-bold text-ink transition hover:bg-surface-2">How it works</Link>
             </div>
           </div>
 
-          {/* Right: app preview */}
-          <div className="relative">
+          {/* App preview */}
+          <div>
             <div className="grid grid-cols-3 gap-3">
               {[
                 { value: "249", label: "PAGES THIS WEEK" },
@@ -83,8 +90,6 @@ export default function Home() {
                 </div>
               ))}
             </div>
-
-            {/* Mock leaderboard card */}
             <div className="mt-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
                 <span className="micro-label text-muted">THIS WEEK · FRIENDS</span>
@@ -112,11 +117,28 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
+      {/* How it works */}
       <section className="border-t border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-20 sm:grid-cols-3">
+        <div className="mx-auto w-full max-w-6xl px-6 py-20">
+          <p className="micro-label text-accent-ink">HOW IT WORKS</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight text-ink sm:text-4xl">Three steps to a reading habit that sticks</h2>
+          <div className="mt-12 grid gap-10 sm:grid-cols-3">
+            {STEPS.map((s) => (
+              <div key={s.n}>
+                <div className="tabular text-3xl text-accent-ink">{s.n}</div>
+                <h3 className="mt-3 text-xl font-extrabold tracking-tight text-ink">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="mx-auto w-full max-w-6xl px-6 py-20">
+        <div className="grid gap-10 sm:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.label}>
+            <div key={f.label} className="rounded-2xl border border-line bg-surface p-6">
               <p className="micro-label text-accent-ink">{f.label}</p>
               <h3 className="mt-3 text-xl font-extrabold tracking-tight text-ink">{f.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{f.body}</p>
@@ -125,15 +147,63 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-faint">
-        <span className="font-bold text-muted">Verse</span>
-        <div className="flex gap-4">
-          <Link href="/about" className="transition hover:text-ink">About</Link>
-          <Link href="/blog" className="transition hover:text-ink">Blog</Link>
-          <Link href="/login" className="transition hover:text-ink">Log in</Link>
+      {/* Verse unit callout */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-6 py-16 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-2xl font-black text-accent-fg">=</span>
+          <h2 className="max-w-2xl text-3xl font-black tracking-tight text-ink sm:text-4xl">
+            <span className="tabular text-accent-ink">1 verse</span> = 250 words
+          </h2>
+          <p className="max-w-xl text-muted">
+            Verse measures in verses, not pages, so Kindle, paperback, and audiobook all compete on the
+            same scale. No edition gets a head start.{" "}
+            <Link href="/about" className="font-bold text-accent-ink underline underline-offset-2">Learn more</Link>
+          </p>
         </div>
-        <span>Built for people who read.</span>
+      </section>
+
+      {/* From the blog */}
+      <section className="mx-auto w-full max-w-6xl px-6 py-20">
+        <div className="flex items-end justify-between">
+          <h2 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">From the blog</h2>
+          <Link href="/blog" className="text-sm font-bold text-accent-ink transition hover:underline">All posts →</Link>
+        </div>
+        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          {posts.map((p) => (
+            <Link key={p.slug} href={`/blog/${p.slug}`} className="group rounded-[14px] border border-line bg-surface p-5 transition hover:border-faint">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="micro-label rounded-full bg-accent-soft px-2 py-1 text-accent-ink">{p.tag}</span>
+                <span className="text-faint">{p.readingTime}</span>
+              </div>
+              <h3 className="mt-3 text-lg font-extrabold leading-snug tracking-tight text-ink group-hover:text-accent-ink">{p.title}</h3>
+              <div className="micro-label mt-4 text-faint">{formatPostDate(p.date)}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="mx-auto w-full max-w-6xl px-6 pb-20">
+        <div className="rounded-3xl bg-ink px-6 py-16 text-center">
+          <h2 className="text-3xl font-black tracking-tight text-paper sm:text-4xl">Start your reading streak today</h2>
+          <p className="mx-auto mt-3 max-w-xl text-white/70">Free to start. Import your Goodreads library in a couple of minutes and pick up right where you left off.</p>
+          <Link href="/signup" className="mt-7 inline-block rounded-full bg-accent px-7 py-3.5 text-base font-extrabold text-accent-fg transition hover:brightness-105">Get started free</Link>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-line">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-lg font-black tracking-tight text-ink">Verse</span>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-muted">
+            <Link href="/about" className="transition hover:text-ink">About</Link>
+            <Link href="/blog" className="transition hover:text-ink">Blog</Link>
+            <Link href="/login" className="transition hover:text-ink">Log in</Link>
+            <Link href="/signup" className="transition hover:text-ink">Get started</Link>
+            <Link href="/privacy" className="transition hover:text-ink">Privacy</Link>
+          </nav>
+          <span className="text-sm text-faint">Built for people who read.</span>
+        </div>
       </footer>
     </main>
   );
