@@ -11,6 +11,8 @@ export type LogSessionInput = {
   format: SessionFormat | null;
   note: string | null;
   rating: number | null;
+  /** True when captured with the live reading timer. */
+  isLive?: boolean;
 };
 
 function makeClientId(): string {
@@ -29,7 +31,7 @@ function makeClientId(): string {
  * DB triggers/generated columns, so we don't send them.
  */
 export async function logSession(input: LogSessionInput): Promise<{ ok: true } | { ok: false; message: string }> {
-  const { userId, bookId, startPage, endPage, durationMinutes, format, note, rating } = input;
+  const { userId, bookId, startPage, endPage, durationMinutes, format, note, rating, isLive } = input;
 
   // Ensure the book is on the shelf and marked as reading.
   const { data: existing } = await supabase
@@ -64,7 +66,7 @@ export async function logSession(input: LogSessionInput): Promise<{ ok: true } |
     format,
     note: note?.trim() ? note.trim() : null,
     rating,
-    is_live: false,
+    is_live: isLive ?? false,
     is_estimated: false,
     client_id: makeClientId(),
   });

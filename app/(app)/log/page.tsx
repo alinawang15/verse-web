@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
@@ -10,11 +11,347 @@ import {
   addToLibrary,
   coverUrl,
   type OpenLibraryResult,
+  type LibraryEntry,
 } from '@/lib/books';
 import { logSession, type SessionFormat } from '@/lib/sessions';
+import { useReadingTimer, formatElapsed, elapsedMinutes } from '@/lib/useReadingTimer';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
 import { Cover } from '@/components/Cover';
+
+const FORMATS: SessionFormat[] = ['paperback', 'hardcover', 'kindle', 'audiobook', 'pdf'];
+
+export default function LogPage() {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const [mode, setMode] = useState<'timer' | 'manual'>('timer');
+
+  const onLogged = () => {
+    qc.invalidateQueries({ queryKey: ['feed'] });
+    qc.invalidateQueries({ queryKey: ['reading-books'] });
+    router.push('/feed');
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-black tracking-tight text-ink">Log a session</h1>
+        <div className="flex rounded-full border border-line bg-surface p-1 text-sm font-bold">
+          <button
+            onClick={() => setMode('timer')}
+            className={'rounded-full px-3 py-1.5 transition ' + (mode === 'timer' ? 'bg-ink text-paper' : 'text-muted')}
+          >
+            Timer
+          </button>
+          <button
+            onClick={() => setMode('manual')}
+            className={'rounded-full px-3 py-1.5 transition ' + (mode === 'manual' ? 'bg-ink text-paper' : 'text-muted')}
+          >
+            Manual
+          </button>
+        </div>
+      </div>
+
+      {mode === 'timer' ? (
+        <TimerFlow userId={user?.id} onLogged={onLogged} onSwitchManual={() => setMode('manual')} />
+      ) : (
+        <ManualFlow userId={user?.id} onLogged={onLogged} />
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Timer flow */
+
+function TimerFlow({
+  userId,
+  onLogged,
+  onSwitchManual,
+}: {
+  userId: string | undefined;
+  onLogged: () => void;
+  onSwitchManual: () => void;
+}) {
+  const reading = useQuery({
+    queryKey: ['reading-books', userId],
+    queryFn: () => getReadingBooks(userId!),
+    enabled: !!userId,
+  });
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const timer = useReadingTimer();
+  const [completing, setCompleting] = useState(false);
+
+  const books = reading.data ?? [];
+  const selected = useMemo(
+    () => books.find((b) => b.book_id === selectedId) ?? books[0] ?? null,
+    [books, selectedId]
+  );
+
+  if (reading.isLoading) {
+    return <p className="mt-8 text-sm text-muted">Loading your shelf…</p>;
+  }
+
+  if (books.length === 0) {
+    return (
+      <div className="mt-8 rounded-[14px] border border-dashed border-line bg-surface p-10 text-center">
+        <p className="text-lg font-extrabold text-ink">Nothing on your shelf yet</p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
+          The live timer runs against a book you&rsquo;re reading. Add one with manual log and its
+          Open Library search.
+        </p>
+        <button
+          onClick={onSwitchManual}
+          className="mt-5 rounded-full bg-accent px-5 py-2.5 text-sm font-extrabold text-accent-fg transition hover:brightness-105"
+        >
+          Add a book
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6">
+      {/* Book selector */}
+      <p className="micro-label mb-3 text-faint">READING NOW</p>
+      <div className="flex gap-3 overflow-x-auto pb-2">
+        {books.map((entry) => {
+          const active = selected?.book_id === entry.book_id;
+          return (
+            <button
+              key={entry.book_id}
+              onClick={() => timer.state === 'idle' && setSelectedId(entry.book_id)}
+              disabled={timer.state !== 'idle'}
+              className={
+                'w-20 shrink-0 rounded-lg border-2 p-1 transition disabled:opacity-60 ' +
+                (active ? 'border-accent-ink' : 'border-transparent hover:border-line')
+              }
+            >
+              <Cover url={entry.book.cover_url} title={entry.book.title} />
+              <div className="mt-1 line-clamp-2 text-[11px] font-bold leading-tight text-ink">
+                {entry.book.title}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {selected ? (
+        <div className="mt-2 text-sm text-muted">
+          {selected.book.total_pages
+            ? `On page ${selected.current_page} of ${selected.book.total_pages}`
+            : `On page ${selected.current_page}`}
+        </div>
+      ) : null}
+
+      {/* Timer */}
+      <div className="mt-8 flex flex-col items-center py-6">
+        <div className="tabular text-[64px] leading-none text-ink sm:text-[84px]" style={{ letterSpacing: '-0.04em' }}>
+          {formatElapsed(timer.elapsedMs)}
+        </div>
+        <div className="micro-label mt-3 text-faint">
+          {timer.state === 'running' ? 'READING' : timer.state === 'paused' ? 'PAUSED' : 'READY'}
+        </div>
+
+        <div className="mt-8">
+          {timer.state === 'idle' ? (
+            <button
+              onClick={() => selected && timer.start()}
+              className="flex items-center gap-2 rounded-full bg-accent px-8 py-4 text-lg font-extrabold text-accent-fg shadow-sm transition hover:brightness-105"
+            >
+              <PlayIcon /> Start reading
+            </button>
+          ) : (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => timer.reset()}
+                className="rounded-full border border-line bg-surface px-6 py-3.5 font-bold text-muted transition hover:bg-surface-2"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  timer.pause();
+                  setCompleting(true);
+                }}
+                className="rounded-full bg-accent px-8 py-3.5 text-lg font-extrabold text-accent-fg transition hover:brightness-105"
+              >
+                Finish
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {timer.state === 'idle' ? (
+        <div className="text-center">
+          <button onClick={onSwitchManual} className="text-sm font-bold text-muted underline underline-offset-2 hover:text-ink">
+            Log without timer
+          </button>
+        </div>
+      ) : null}
+
+      {completing && selected ? (
+        <CompletionModal
+          entry={selected}
+          durationMinutes={elapsedMinutes(timer.elapsedMs)}
+          userId={userId!}
+          onClose={() => {
+            setCompleting(false);
+            timer.resume();
+          }}
+          onSaved={() => {
+            timer.reset();
+            onLogged();
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function CompletionModal({
+  entry,
+  durationMinutes,
+  userId,
+  onClose,
+  onSaved,
+}: {
+  entry: LibraryEntry;
+  durationMinutes: number;
+  userId: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const total = entry.book.total_pages ?? null;
+  const [endPage, setEndPage] = useState(String(entry.current_page + 1));
+  const [format, setFormat] = useState<SessionFormat>('paperback');
+  const [note, setNote] = useState('');
+  const [rating, setRating] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const endInt = parseInt(endPage, 10);
+  const pages = Number.isFinite(endInt) ? endInt - entry.current_page : null;
+  const canSubmit = Number.isFinite(endInt) && endInt > entry.current_page && !saving;
+
+  const submit = async () => {
+    setSaving(true);
+    setError(null);
+    const res = await logSession({
+      userId,
+      bookId: entry.book_id,
+      startPage: entry.current_page,
+      endPage: endInt,
+      durationMinutes,
+      format,
+      note: note || null,
+      rating: rating || null,
+      isLive: true,
+    });
+    if (!res.ok) {
+      setError(res.message);
+      setSaving(false);
+      return;
+    }
+    onSaved();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4" onClick={onClose}>
+      <div
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-paper p-5 sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-black tracking-tight text-ink">Finish session</h2>
+          <button onClick={onClose} className="text-2xl text-faint hover:text-ink" aria-label="Close">
+            ×
+          </button>
+        </div>
+        <p className="mt-1 truncate text-sm text-muted">{entry.book.title}</p>
+
+        <div className="mt-4 flex items-center justify-between rounded-lg bg-surface-2 px-4 py-3">
+          <span className="micro-label text-faint">TIME READ</span>
+          <span className="tabular text-lg text-ink">{durationMinutes} min</span>
+        </div>
+
+        <div className="mt-4">
+          <TextField
+            label={total ? `END PAGE (OF ${total})` : 'END PAGE'}
+            type="number"
+            inputMode="numeric"
+            value={endPage}
+            onChange={(e) => setEndPage(e.target.value)}
+            autoFocus
+          />
+        </div>
+
+        <div className="mt-4">
+          <p className="micro-label mb-2 text-faint">FORMAT</p>
+          <div className="flex flex-wrap gap-2">
+            {FORMATS.map((f) => (
+              <button
+                key={f}
+                onClick={() => setFormat(f)}
+                className={
+                  'rounded-full border px-3.5 py-1.5 text-sm font-bold capitalize transition ' +
+                  (format === f ? 'border-accent-ink bg-accent-soft text-ink' : 'border-line bg-surface text-muted hover:text-ink')
+                }
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <p className="micro-label mb-2 text-faint">RATING (OPTIONAL)</p>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                onClick={() => setRating(n === rating ? 0 : n)}
+                className={'text-2xl transition ' + (n <= rating ? '' : 'opacity-30 hover:opacity-60')}
+                aria-label={`${n}`}
+              >
+                🔥
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <p className="micro-label mb-2 text-faint">NOTE (OPTIONAL)</p>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            placeholder="What stood out?"
+            className="w-full resize-none rounded-lg border border-line bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-faint outline-none focus:border-accent-ink focus:ring-2 focus:ring-accent-soft"
+          />
+        </div>
+
+        {error ? <p className="mt-3 text-sm font-medium text-down">{error}</p> : null}
+
+        <Button fullWidth loading={saving} disabled={!canSubmit} onClick={submit} className="mt-5">
+          {pages && pages > 0 ? `Save · ${pages} pages` : 'Save session'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
+
+/* --------------------------------------------------------------- Manual flow */
 
 type Selected = {
   bookId?: string;
@@ -25,34 +362,13 @@ type Selected = {
   olResult?: OpenLibraryResult;
 };
 
-const FORMATS: SessionFormat[] = ['paperback', 'hardcover', 'kindle', 'audiobook', 'pdf'];
-
-export default function LogPage() {
-  const router = useRouter();
-  const qc = useQueryClient();
-  const { user } = useAuth();
-
+function ManualFlow({ userId, onLogged }: { userId: string | undefined; onLogged: () => void }) {
   const [selected, setSelected] = useState<Selected | null>(null);
 
-  return (
-    <div>
-      <h1 className="text-3xl font-black tracking-tight text-ink">Log a session</h1>
-      <p className="mt-1 text-muted">Track what you read and keep your streak alive.</p>
-
-      {!selected ? (
-        <BookPicker userId={user?.id} onPick={setSelected} />
-      ) : (
-        <SessionForm
-          selected={selected}
-          userId={user!.id}
-          onBack={() => setSelected(null)}
-          onLogged={() => {
-            qc.invalidateQueries({ queryKey: ['feed'] });
-            router.push('/feed');
-          }}
-        />
-      )}
-    </div>
+  return !selected ? (
+    <BookPicker userId={userId} onPick={setSelected} />
+  ) : (
+    <SessionForm selected={selected} userId={userId!} onBack={() => setSelected(null)} onLogged={onLogged} />
   );
 }
 
@@ -86,12 +402,7 @@ function BookPicker({
   return (
     <div className="mt-6">
       <p className="micro-label mb-2 text-faint">WHAT ARE YOU READING?</p>
-      <TextField
-        placeholder="Search by title or author…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        autoFocus
-      />
+      <TextField placeholder="Search by title or author…" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
 
       {debounced.length < 3 && reading.data && reading.data.length > 0 ? (
         <div className="mt-6">
@@ -102,7 +413,7 @@ function BookPicker({
                 key={entry.book_id}
                 title={entry.book.title}
                 author={entry.book.author}
-                coverUrl={entry.book.cover_url}
+                cover={entry.book.cover_url}
                 onClick={() =>
                   onPick({
                     bookId: entry.book_id,
@@ -128,7 +439,7 @@ function BookPicker({
                 key={r.openLibraryKey}
                 title={r.title}
                 author={r.author}
-                coverUrl={coverUrl(r.coverId, 'S')}
+                cover={coverUrl(r.coverId, 'S')}
                 onClick={() =>
                   onPick({
                     title: r.title,
@@ -152,12 +463,12 @@ function BookPicker({
 function BookRow({
   title,
   author,
-  coverUrl,
+  cover,
   onClick,
 }: {
   title: string;
   author: string;
-  coverUrl: string | null;
+  cover: string | null;
   onClick: () => void;
 }) {
   return (
@@ -166,7 +477,7 @@ function BookRow({
       className="flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-2.5 text-left transition hover:border-faint"
     >
       <div className="w-9 shrink-0">
-        <Cover url={coverUrl} title={title} />
+        <Cover url={cover} title={title} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-extrabold text-ink">{title}</div>
@@ -203,8 +514,7 @@ function SessionForm({
   }, [startPage, endPage]);
 
   const mins = parseInt(minutes, 10);
-  const canSubmit =
-    Number.isFinite(mins) && mins > 0 && pagesRead != null && pagesRead > 0 && !saving;
+  const canSubmit = Number.isFinite(mins) && mins > 0 && pagesRead != null && pagesRead > 0 && !saving;
 
   const submit = async () => {
     setSaving(true);
@@ -256,14 +566,7 @@ function SessionForm({
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <TextField
-          label="START PAGE"
-          type="number"
-          inputMode="numeric"
-          placeholder="0"
-          value={startPage}
-          onChange={(e) => setStartPage(e.target.value)}
-        />
+        <TextField label="START PAGE" type="number" inputMode="numeric" placeholder="0" value={startPage} onChange={(e) => setStartPage(e.target.value)} />
         <TextField
           label="END PAGE"
           type="number"
@@ -275,14 +578,7 @@ function SessionForm({
       </div>
 
       <div className="mt-3">
-        <TextField
-          label="MINUTES READ"
-          type="number"
-          inputMode="numeric"
-          placeholder="30"
-          value={minutes}
-          onChange={(e) => setMinutes(e.target.value)}
-        />
+        <TextField label="MINUTES READ" type="number" inputMode="numeric" placeholder="30" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
       </div>
 
       <div className="mt-4">
@@ -294,9 +590,7 @@ function SessionForm({
               onClick={() => setFormat(f)}
               className={
                 'rounded-full border px-3.5 py-1.5 text-sm font-bold capitalize transition ' +
-                (format === f
-                  ? 'border-accent-ink bg-accent-soft text-ink'
-                  : 'border-line bg-surface text-muted hover:text-ink')
+                (format === f ? 'border-accent-ink bg-accent-soft text-ink' : 'border-line bg-surface text-muted hover:text-ink')
               }
             >
               {f}
@@ -312,10 +606,10 @@ function SessionForm({
             <button
               key={n}
               onClick={() => setRating(n === rating ? 0 : n)}
-              className={'text-2xl transition ' + (n <= rating ? 'text-accent-ink' : 'text-faint hover:text-muted')}
-              aria-label={`${n} star${n > 1 ? 's' : ''}`}
+              className={'text-2xl transition ' + (n <= rating ? '' : 'opacity-30 hover:opacity-60')}
+              aria-label={`${n}`}
             >
-              ★
+              🔥
             </button>
           ))}
         </div>
