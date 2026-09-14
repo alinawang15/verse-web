@@ -49,7 +49,7 @@ function EmptyState() {
           Log a session
         </Link>
         <Link
-          href="/leaderboard"
+          href="/search"
           className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ink transition hover:bg-surface-2"
         >
           Find friends

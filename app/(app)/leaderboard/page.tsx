@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import { getLeaderboard } from '@/lib/profile';
@@ -28,7 +29,12 @@ export default function LeaderboardPage() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-black tracking-tight text-ink">Rankings</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-black tracking-tight text-ink">Rankings</h1>
+          <Link href="/search" className="rounded-full border border-line px-3 py-1.5 text-sm font-bold text-ink transition hover:bg-surface-2">
+            + Find readers
+          </Link>
+        </div>
         <div className="flex rounded-full border border-line bg-surface p-1 text-sm font-bold">
           {RANGES.map((r) => (
             <button

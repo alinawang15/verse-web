@@ -55,10 +55,12 @@ export default function StatsPage() {
       ) : (
         <div className="mt-6 space-y-4">
           <WeekHero thisWeek={data.thisWeek} lastWeek={data.lastWeek} streak={data.streak.current_streak} />
-          {data.goal ? <GoalRing goal={data.goal} /> : <NoGoal />}
+          <div className="grid gap-4 md:grid-cols-2">
+            {data.goal ? <GoalRing goal={data.goal} /> : <NoGoal />}
+            <Records records={data.records} />
+          </div>
           <WeeklyTrend weekly={data.weekly} />
           <HeatmapCard daily={data.heat} />
-          <Records records={data.records} />
         </div>
       )}
     </div>
@@ -181,18 +183,17 @@ function WeeklyTrend({ weekly }: { weekly: Array<{ week_start: string; verses: n
       {weekly.length === 0 ? (
         <p className="mt-3 text-sm text-muted">Log sessions to see your trend.</p>
       ) : (
-        <div className="mt-4 flex h-28 items-end gap-1.5">
+        <div className="mt-4 flex h-32 items-end gap-2">
           {weekly.map((w, i) => {
             const isLast = i === weekly.length - 1;
             const h = (w.verses / max) * 100;
             return (
-              <div key={w.week_start} className="flex flex-1 flex-col items-center gap-1">
-                <div
-                  className={'w-full rounded-t ' + (isLast ? 'bg-accent' : 'bg-ink/80')}
-                  style={{ height: `${Math.max(2, h)}%` }}
-                  title={`${formatVerses(w.verses)} · week of ${w.week_start}`}
-                />
-              </div>
+              <div
+                key={w.week_start}
+                className={'flex-1 rounded-t transition-all ' + (isLast ? 'bg-accent' : 'bg-ink/75')}
+                style={{ height: `${Math.max(3, h)}%` }}
+                title={`${formatVerses(w.verses)} · week of ${w.week_start}`}
+              />
             );
           })}
         </div>
@@ -227,14 +228,23 @@ function HeatmapCard({ daily }: { daily: DailyPages[] }) {
 
   return (
     <div className="rounded-[14px] border border-line bg-surface p-5">
-      <p className="micro-label text-faint">ACTIVITY</p>
-      <div className="mt-4 flex gap-1 overflow-x-auto">
+      <div className="flex items-center justify-between">
+        <p className="micro-label text-faint">ACTIVITY · LAST 15 WEEKS</p>
+        <div className="flex items-center gap-1.5">
+          <span className="micro-label text-faint">LESS</span>
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: shade(0) }} />
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: shade(max * 0.5) }} />
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: shade(max) }} />
+          <span className="micro-label text-faint">MORE</span>
+        </div>
+      </div>
+      <div className="mt-4 flex gap-1.5">
         {cols.map((col, i) => (
-          <div key={i} className="flex flex-col gap-1">
+          <div key={i} className="flex flex-1 flex-col gap-1.5">
             {col.map((day) => (
               <div
                 key={day}
-                className="h-3 w-3 rounded-sm"
+                className="aspect-square w-full rounded-[3px]"
                 style={{ backgroundColor: shade(byDay.get(day) ?? 0) }}
                 title={`${day}: ${formatVerses(byDay.get(day) ?? 0)}`}
               />

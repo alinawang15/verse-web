@@ -92,6 +92,59 @@ export async function getFeed(
   return enrichWithReflections(rows);
 }
 
+/** A single feed event by id, shaped like a FeedItem (for deep-linked threads). */
+export async function getFeedEvent(eventId: string, viewerId: string): Promise<FeedItem | null> {
+  const { data, error } = await supabase
+    .from('feed_events')
+    .select(`
+      id, user_id, event_type, session_id, book_id, metadata, props_count, comments_count, created_at,
+      author:users (username, display_name, avatar_url)
+    `)
+    .eq('id', eventId)
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as Record<string, any>;
+  const propRes = await supabase
+    .from('props')
+    .select('user_id')
+    .eq('feed_event_id', eventId)
+    .eq('user_id', viewerId)
+    .maybeSingle();
+  return {
+    id: row.id,
+    user_id: row.user_id,
+    username: row.author?.username ?? null,
+    display_name: row.author?.display_name ?? null,
+    avatar_url: row.author?.avatar_url ?? null,
+    event_type: row.event_type,
+    session_id: row.session_id,
+    book_id: row.book_id,
+    metadata: row.metadata ?? {},
+    props_count: row.props_count ?? 0,
+    comments_count: row.comments_count ?? 0,
+    created_at: row.created_at,
+    current_user_has_propped: !!propRes.data,
+  };
+}
+
+/** Another user's activity feed (their own events only). */
+export async function getUserProfileFeed(
+  profileId: string,
+  viewerId: string,
+  limit = 30
+): Promise<FeedItem[]> {
+  const { data, error } = await supabase.rpc('get_user_profile_feed', {
+    p_profile_id: profileId,
+    p_viewer_id: viewerId,
+    p_limit: limit,
+  });
+  if (error) {
+    console.warn('get_user_profile_feed failed:', error.message);
+    return [];
+  }
+  return (data as FeedItem[]) ?? [];
+}
+
 async function enrichWithReflections(rows: FeedItem[]): Promise<FeedItem[]> {
   const sessionIds = rows
     .filter((r) => r.event_type === 'session' && !!r.session_id)
