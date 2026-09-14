@@ -176,24 +176,35 @@ function NoGoal() {
 }
 
 function WeeklyTrend({ weekly }: { weekly: Array<{ week_start: string; verses: number }> }) {
-  const max = Math.max(1, ...weekly.map((w) => w.verses));
+  // Build a fixed 10-week axis so a single week of data doesn't stretch into
+  // one giant bar. Map the RPC's weeks (keyed by Monday) onto it.
+  const byWeek = new Map(weekly.map((w) => [w.week_start, w.verses]));
+  const thisMonday = startOfWeek(new Date());
+  const cols = Array.from({ length: 10 }, (_, i) => {
+    const start = toDateString(addDays(thisMonday, -7 * (9 - i)));
+    return { start, verses: byWeek.get(start) ?? 0 };
+  });
+  const max = Math.max(1, ...cols.map((c) => c.verses));
+  const hasAny = cols.some((c) => c.verses > 0);
+
   return (
     <div className="rounded-[14px] border border-line bg-surface p-5">
-      <p className="micro-label text-faint">WEEKLY VERSES</p>
-      {weekly.length === 0 ? (
+      <p className="micro-label text-faint">WEEKLY VERSES · LAST 10 WEEKS</p>
+      {!hasAny ? (
         <p className="mt-3 text-sm text-muted">Log sessions to see your trend.</p>
       ) : (
         <div className="mt-4 flex h-32 items-end gap-2">
-          {weekly.map((w, i) => {
-            const isLast = i === weekly.length - 1;
-            const h = (w.verses / max) * 100;
+          {cols.map((c, i) => {
+            const isLast = i === cols.length - 1;
+            const h = c.verses > 0 ? (c.verses / max) * 100 : 0;
             return (
-              <div
-                key={w.week_start}
-                className={'flex-1 rounded-t transition-all ' + (isLast ? 'bg-accent' : 'bg-ink/75')}
-                style={{ height: `${Math.max(3, h)}%` }}
-                title={`${formatVerses(w.verses)} · week of ${w.week_start}`}
-              />
+              <div key={c.start} className="flex h-full flex-1 flex-col justify-end">
+                <div
+                  className={'w-full rounded-t transition-all ' + (isLast ? 'bg-accent' : 'bg-ink/75')}
+                  style={{ height: `${Math.max(c.verses > 0 ? 4 : 2, h)}%` }}
+                  title={`${formatVerses(c.verses)} · week of ${c.start}`}
+                />
+              </div>
             );
           })}
         </div>

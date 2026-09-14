@@ -6,6 +6,15 @@ import { useAuth } from '@/lib/auth-context';
 import { getFeed } from '@/lib/social';
 import { FeedCard } from '@/components/FeedCard';
 
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  );
+}
+
 export default function FeedPage() {
   const { user } = useAuth();
 
@@ -17,7 +26,16 @@ export default function FeedPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight text-ink">Feed</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-black tracking-tight text-ink">Feed</h1>
+        <Link
+          href="/search"
+          className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2"
+        >
+          <SearchIcon />
+          Find readers
+        </Link>
+      </div>
 
       {isLoading ? (
         <div className="mt-6 grid gap-3 lg:grid-cols-2">
@@ -32,7 +50,7 @@ export default function FeedPage() {
           <EmptyState />
         </div>
       ) : (
-        <div className="mt-6 grid items-start gap-3 lg:grid-cols-2">
+        <div className="mt-6 grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {data.map((item) => (
             <FeedCard key={item.id} item={item} />
           ))}

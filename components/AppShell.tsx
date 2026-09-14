@@ -96,7 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <main className="w-full max-w-6xl flex-1 px-5 py-7 md:px-10 md:py-9">{children}</main>
+        <main className="w-full max-w-[1400px] flex-1 px-5 py-7 md:px-10 md:py-9">{children}</main>
       </div>
 
       {/* Mobile bottom tab bar */}
