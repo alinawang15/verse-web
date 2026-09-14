@@ -79,10 +79,10 @@ export default function ProfilePage() {
 
       {/* Lifetime stats */}
       <div className="mt-6 grid grid-cols-4 gap-3 rounded-[14px] border border-line bg-surface p-4">
-        <ProfileStat label="VERSES" value={s ? formatVerses(s.total_verses, { abbreviated: true }).replace(' v', '') : '—'} />
+        <ProfileStat label="VERSES" value={s ? formatVerses(s.total_verses, { abbreviated: true }).replace(' v', '') : '-'} />
         <ProfileStat label="BOOKS" value={String(booksFinished)} />
-        <ProfileStat label="STREAK" value={s ? `${s.current_streak}` : '—'} />
-        <ProfileStat label="SESSIONS" value={s ? String(s.total_sessions) : '—'} />
+        <ProfileStat label="STREAK" value={s ? `${s.current_streak}` : '-'} />
+        <ProfileStat label="SESSIONS" value={s ? String(s.total_sessions) : '-'} />
       </div>
 
       {/* Reading now */}

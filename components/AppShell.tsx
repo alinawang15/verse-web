@@ -22,6 +22,14 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + '/');
 }
 
+function FeedbackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -64,17 +72,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Log a session
         </Link>
 
-        <div className="mt-auto flex items-center justify-between px-2 pt-6">
-          <span className="truncate text-sm font-bold text-muted">{displayName}</span>
-          <button
-            onClick={async () => {
-              await signOut();
-              router.replace('/login');
-            }}
-            className="text-xs font-bold text-faint transition hover:text-down"
+        <div className="mt-auto pt-6">
+          <Link
+            href="/feedback"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-bold text-muted transition hover:bg-surface-2 hover:text-ink"
           >
-            Sign out
-          </button>
+            <FeedbackIcon />
+            Send feedback
+          </Link>
+          <div className="mt-2 flex items-center justify-between px-2">
+            <span className="truncate text-sm font-bold text-muted">{displayName}</span>
+            <button
+              onClick={async () => {
+                await signOut();
+                router.replace('/login');
+              }}
+              className="text-xs font-bold text-faint transition hover:text-down"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </aside>
 

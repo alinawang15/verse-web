@@ -54,7 +54,7 @@ export default function LeaderboardPage() {
         ) : !data || data.length === 0 ? (
           <div className="rounded-[14px] border border-dashed border-line bg-surface p-10 text-center">
             <p className="text-lg font-extrabold text-ink">No one on the board yet</p>
-            <p className="mt-1 text-sm text-muted">Follow some readers and log sessions — rankings fill in as you go.</p>
+            <p className="mt-1 text-sm text-muted">Follow some readers and log sessions, and rankings fill in as you go.</p>
           </div>
         ) : (
           data.map((row) => {

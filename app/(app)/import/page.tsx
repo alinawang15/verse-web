@@ -32,7 +32,7 @@ export default function ImportPage() {
       const text = await file.text();
       const parsed = parseGoodreadsCSV(text);
       if (parsed.length === 0) {
-        setParseError('No books found — is this a Goodreads library export CSV?');
+        setParseError('No books found. Is this a Goodreads library export CSV?');
         setBooks(null);
         return;
       }
@@ -62,7 +62,7 @@ export default function ImportPage() {
       </Link>
       <h1 className="mt-4 text-3xl font-black tracking-tight text-ink">Import from Goodreads</h1>
       <p className="mt-1 text-muted">
-        Bring your whole library over — finished books, current reads, and your want-to-read shelf.
+        Bring your whole library over: finished books, current reads, and your want-to-read shelf.
       </p>
 
       {/* How-to */}
@@ -136,7 +136,7 @@ export default function ImportPage() {
               <SummaryStat label="TO READ" value={summary.byShelf.toRead} />
             </div>
             {summary.skippedDuplicates > 0 ? (
-              <p className="mt-3 text-sm text-muted">{summary.skippedDuplicates} already in your library — skipped.</p>
+              <p className="mt-3 text-sm text-muted">{summary.skippedDuplicates} already in your library, skipped.</p>
             ) : null}
             {summary.failed > 0 ? (
               <p className="mt-1 text-sm text-warn">{summary.failed} couldn&rsquo;t be matched.</p>

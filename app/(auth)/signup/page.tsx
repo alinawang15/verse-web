@@ -61,7 +61,7 @@ export default function SignupPage() {
             fullWidth
             onClick={async () => {
               const res = await resendConfirmation(sentTo);
-              setResendNote(res.ok ? 'Sent again — check your inbox.' : res.message);
+              setResendNote(res.ok ? 'Sent again. Check your inbox.' : res.message);
             }}
           >
             Resend confirmation email

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Verse design system — light "paper" surface with a lime accent.
+ * Verse design system: light "paper" surface with a lime accent.
  * Ported from the RN app's lib/theme.ts. Fonts: Archivo (display/body),
  * JetBrains Mono (tabular numerics), wired via next/font in app/layout.tsx.
  */

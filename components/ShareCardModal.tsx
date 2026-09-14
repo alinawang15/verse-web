@@ -73,7 +73,7 @@ export function ShareCardModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose}>
       <div className="w-full max-w-[320px]" onClick={(e) => e.stopPropagation()}>
-        {/* 9:16 story card — mirrors the iOS ShareCard */}
+        {/* 9:16 story card, mirrors the iOS ShareCard */}
         <div
           ref={cardRef}
           className="flex flex-col justify-between bg-paper"
@@ -97,7 +97,7 @@ export function ShareCardModal({
             {m.verses_per_hour != null ? (
               <CardStat label="V/HR" value={Number(m.verses_per_hour).toFixed(1)} />
             ) : null}
-            <CardStat label="FORMAT" value={m.format ? m.format.toUpperCase() : '—'} />
+            <CardStat label="FORMAT" value={m.format ? m.format.toUpperCase() : '-'} />
           </div>
 
           <div className="mt-4 rounded-[14px] bg-accent-soft p-4">

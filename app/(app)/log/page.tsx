@@ -571,7 +571,7 @@ function SessionForm({
           label="END PAGE"
           type="number"
           inputMode="numeric"
-          placeholder={selected.totalPages ? String(selected.totalPages) : '—'}
+          placeholder={selected.totalPages ? String(selected.totalPages) : '-'}
           value={endPage}
           onChange={(e) => setEndPage(e.target.value)}
         />

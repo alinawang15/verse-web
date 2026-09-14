@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
  */
 export function formatVerses(value: number | null | undefined, opts: { abbreviated?: boolean } = {}): string {
   const abbr = opts.abbreviated ?? false;
-  if (value == null || !Number.isFinite(value)) return abbr ? '— v' : '—';
+  if (value == null || !Number.isFinite(value)) return abbr ? '- v' : '-';
   if (value > 0 && value < 1) return abbr ? '<1 v' : '<1 verse';
   const rounded = Math.round(value * 10) / 10;
   const intish = Number.isInteger(rounded);
@@ -18,7 +18,7 @@ export function formatVerses(value: number | null | undefined, opts: { abbreviat
 }
 
 export function formatVersesPerHour(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value)) return '—';
+  if (value == null || !Number.isFinite(value)) return '-';
   const rounded = Math.round(value * 10) / 10;
   return `${rounded.toFixed(1)} v/hr`;
 }

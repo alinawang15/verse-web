@@ -91,7 +91,7 @@ export default function ThreadPage() {
             );
           })
         ) : (
-          <p className="py-4 text-center text-sm text-muted">No comments yet — be the first.</p>
+          <p className="py-4 text-center text-sm text-muted">No comments yet. Be the first.</p>
         )}
       </div>
     </div>

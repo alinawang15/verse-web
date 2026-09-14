@@ -72,7 +72,7 @@ export default function LoginPage() {
           type="button"
           onClick={async () => {
             const res = await resendConfirmation(email.trim());
-            setResendNote(res.ok ? 'Confirmation email sent — check your inbox.' : res.message);
+            setResendNote(res.ok ? 'Confirmation email sent. Check your inbox.' : res.message);
           }}
           className="mt-2 text-sm font-extrabold text-accent-ink"
         >

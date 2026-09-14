@@ -87,7 +87,7 @@ const SLIDES = [
     eyebrow: 'THE MECHANIC',
     title: ['Same book.', 'Same race.'],
     accent: 'No matter the edition.',
-    body: 'We measure in verses, not pages. One verse is 250 words — whether you’re on Kindle, paperback, or audiobook. Your friend with the large-print edition doesn’t get a head start.',
+    body: 'We measure in verses, not pages. One verse is 250 words, whether you’re on Kindle, paperback, or audiobook. Your friend with the large-print edition doesn’t get a head start.',
     visual: <MechanicVisual />,
   },
   {
@@ -385,7 +385,7 @@ function FollowStep({ userId, onNext, onBack }: { userId?: string; onNext: () =>
           })
         ) : (
           <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
-            No suggestions yet — you can find people from the Rankings tab anytime.
+            No suggestions yet. You can find people from the Rankings tab anytime.
           </div>
         )}
       </div>

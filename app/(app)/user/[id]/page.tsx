@@ -85,10 +85,10 @@ export default function UserProfilePage() {
       {u.bio ? <p className="mt-3 text-sm leading-relaxed text-ink">{u.bio}</p> : null}
 
       <div className="mt-6 grid grid-cols-4 gap-3 rounded-[14px] border border-line bg-surface p-4">
-        <Stat label="VERSES" value={s ? formatVerses(s.total_verses, { abbreviated: true }).replace(' v', '') : '—'} />
-        <Stat label="BOOKS" value={s ? String(s.books_finished) : '—'} />
-        <Stat label="STREAK" value={s ? String(s.current_streak) : '—'} />
-        <Stat label="SESSIONS" value={s ? String(s.total_sessions) : '—'} />
+        <Stat label="VERSES" value={s ? formatVerses(s.total_verses, { abbreviated: true }).replace(' v', '') : '-'} />
+        <Stat label="BOOKS" value={s ? String(s.books_finished) : '-'} />
+        <Stat label="STREAK" value={s ? String(s.current_streak) : '-'} />
+        <Stat label="SESSIONS" value={s ? String(s.total_sessions) : '-'} />
       </div>
 
       <h2 className="mt-8 text-lg font-extrabold text-ink">Activity</h2>
