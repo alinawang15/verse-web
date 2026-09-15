@@ -58,7 +58,7 @@ export default function UserProfilePage() {
   const isMe = user?.id === id;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <Link href="/leaderboard" className="text-sm font-bold text-muted hover:text-ink">
         ← Back
       </Link>
@@ -102,7 +102,7 @@ export default function UserProfilePage() {
       </section>
 
       <h2 className="mt-8 text-lg font-extrabold text-ink">Activity</h2>
-      <div className="mt-3 space-y-3">
+      <div className="mt-3 max-w-2xl space-y-3">
         {feed.isLoading ? (
           <div className="h-32 animate-pulse rounded-[14px] bg-surface-2" />
         ) : feed.data && feed.data.length > 0 ? (
