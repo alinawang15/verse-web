@@ -10,7 +10,7 @@ import { formatVerses } from '@/lib/units';
 import { timeAgo } from '@/lib/time';
 import { Avatar } from './Avatar';
 import { Cover } from './Cover';
-import { ShareCardModal } from './ShareCardModal';
+import { StickerShareModal } from './StickerShareModal';
 
 function ShareIcon() {
   return (
@@ -184,7 +184,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
       </div>
       {error ? <p className="mt-2 text-xs font-medium text-down">Couldn&rsquo;t save: {error}</p> : null}
 
-      {sharing ? <ShareCardModal item={item} authorName={name} onClose={() => setSharing(false)} /> : null}
+      {sharing ? <StickerShareModal item={item} authorName={name} onClose={() => setSharing(false)} /> : null}
     </article>
   );
 }

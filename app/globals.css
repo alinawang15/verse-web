@@ -85,3 +85,18 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--color-faint) transparent;
 }
+
+/* Sticker gacha animations */
+@keyframes foilSweep {
+  0% { background-position: -140% 0; }
+  100% { background-position: 240% 0; }
+}
+@keyframes dustRise {
+  0% { transform: translateY(6px); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+@keyframes stickerIn {
+  0% { transform: translateY(14px) scale(0.94); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}

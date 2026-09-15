@@ -7,9 +7,11 @@ import { useAuth } from '@/lib/auth-context';
 import { getLifetimeStats, computeBadges, type Badge } from '@/lib/profile';
 import { getFollowCounts } from '@/lib/social';
 import { getLibrary } from '@/lib/books';
+import { getStickerCounts } from '@/lib/sticker-store';
 import { formatVerses } from '@/lib/units';
 import { Avatar } from '@/components/Avatar';
 import { Cover } from '@/components/Cover';
+import { StickerAlbum } from '@/components/StickerAlbum';
 
 const BADGE_EMOJI: Record<Badge['icon'], string> = {
   flash: '⚡',
@@ -29,6 +31,7 @@ export default function ProfilePage() {
   const stats = useQuery({ queryKey: ['lifetime', user?.id], queryFn: () => getLifetimeStats(user!.id), enabled: !!user });
   const counts = useQuery({ queryKey: ['follow-counts', user?.id], queryFn: () => getFollowCounts(user!.id), enabled: !!user });
   const library = useQuery({ queryKey: ['library', user?.id], queryFn: () => getLibrary(user!.id), enabled: !!user });
+  const stickers = useQuery({ queryKey: ['stickers', user?.id], queryFn: () => getStickerCounts(user!.id), enabled: !!user });
 
   const name = profile?.display_name ?? profile?.username ?? 'Reader';
   const s = stats.data;
@@ -84,6 +87,15 @@ export default function ProfilePage() {
         <ProfileStat label="STREAK" value={s ? `${s.current_streak}` : '-'} />
         <ProfileStat label="SESSIONS" value={s ? String(s.total_sessions) : '-'} />
       </div>
+
+      {/* Sticker collection */}
+      <section className="mt-8">
+        <h2 className="text-lg font-extrabold text-ink">Sticker collection</h2>
+        <p className="mt-0.5 text-sm text-muted">Pulled from a pack each time you share a session. Collect all 16.</p>
+        <div className="mt-3">
+          <StickerAlbum counts={stickers.data ?? {}} />
+        </div>
+      </section>
 
       {/* Reading now */}
       {reading.length > 0 ? (
