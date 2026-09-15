@@ -221,7 +221,7 @@ export const POSTS: Post[] = [
     body: [
       { type: 'p', text: 'Goodreads and Verse both help you track reading, but they were built for different jobs. Goodreads is a catalog and review network. Verse is a habit and competition tracker, closer in spirit to Strava than to a book database. Here is an honest comparison to help you pick, or decide to use both.' },
       { type: 'h2', text: 'What is Goodreads best at?' },
-      { type: 'p', text: 'Goodreads launched in 2007 and was acquired by Amazon in 2013. With more than 150 million registered users, it is by far the largest book-tracking community on the internet, and its strengths follow from that scale:' },
+      { type: 'p', text: 'Goodreads launched in 2007 and was acquired by Amazon in 2013. With [more than 150 million registered users](https://en.wikipedia.org/wiki/Goodreads), it is by far the largest book-tracking community on the internet, and its strengths follow from that scale:' },
       { type: 'ul', items: [
         'The largest book catalog and rating database anywhere.',
         'Written reviews and an enormous, established community.',
@@ -229,7 +229,7 @@ export const POSTS: Post[] = [
         'An annual Reading Challenge based on number of books finished.',
         'Kindle sync, since it is owned by Amazon.',
       ] },
-      { type: 'p', text: 'Its weaknesses are equally well known. As of 2026 Goodreads still has no half-star ratings despite years of requests, no reading timer, limited statistics, and an interface many users describe as dated and buggy. It only added a "did not finish" shelf in 2026. Its social features are built around reviews rather than friendly competition.' },
+      { type: 'p', text: 'Its weaknesses are equally well known. As of 2026 [Goodreads](https://en.wikipedia.org/wiki/Goodreads) still has no half-star ratings despite years of requests, no reading timer, limited statistics, and an interface many users describe as dated and buggy. It only added a "did not finish" shelf in 2026. Its social features are built around reviews rather than friendly competition.' },
       { type: 'h2', text: 'What is Verse built for?' },
       { type: 'p', text: 'Verse is designed around the act of reading itself and the habit loop that keeps you doing it:' },
       { type: 'ul', items: [
@@ -278,7 +278,7 @@ export const POSTS: Post[] = [
     body: [
       { type: 'p', text: 'The StoryGraph and Verse are both independent, modern alternatives to Goodreads, and both are genuinely good. They simply optimize for different kinds of reader. Here is a fair comparison.' },
       { type: 'h2', text: 'What is The StoryGraph best at?' },
-      { type: 'p', text: 'The StoryGraph crossed five million readers in early 2026, growing fastest whenever Goodreads frustrated its users. It is beloved for its analytics: pages read per month, genre breakdowns, average pace, a physical-ebook-audiobook format split, and a graph of the moods that showed up most across your year. It uses quarter-star ratings (0.25 increments), offers content warnings, and is an independent, Black woman-owned company. Mood and pace tagging is the single feature its users mention most when explaining why they switched. It is free, with an optional paid Plus tier (about $49.99 a year) for deeper stats.' },
+      { type: 'p', text: 'The StoryGraph [crossed five million readers in early 2026](https://en.wikipedia.org/wiki/The_StoryGraph), growing fastest whenever Goodreads frustrated its users, many of them leaving [Goodreads](/blog/verse-vs-goodreads) over its Amazon ownership. It is beloved for its analytics: pages read per month, genre breakdowns, average pace, a physical-ebook-audiobook format split, and a graph of the moods that showed up most across your year. It uses quarter-star ratings (0.25 increments), offers content warnings, and is an independent, Black woman-owned company. Mood and pace tagging is the single feature its users mention most when explaining why they switched. It is free, with an optional paid Plus tier (about $49.99 a year) for deeper stats.' },
       { type: 'h2', text: 'What is Verse best at?' },
       { type: 'p', text: 'Verse treats reading like a trackable, social sport. It centers on the act of reading a session at a time: start the timer, read, log it, keep your streak. Progress is measured in verses so every format is comparable, and a weekly leaderboard plus a friend feed add the accountability that keeps a habit alive. Where The StoryGraph helps you understand your reading, Verse is built to help you do more of it.' },
       { type: 'h2', text: 'Verse vs. The StoryGraph: side by side' },
@@ -316,11 +316,11 @@ export const POSTS: Post[] = [
     answer:
       'The best Goodreads alternatives in 2026 are The StoryGraph for analytics, Fable for book clubs, Hardcover for a polished all-purpose tracker, Bookly for session timing, Bookmory for a minimalist reading journal, and Verse for streaks and competing with friends. The right pick depends on whether you want stats, community, or habit and competition.',
     body: [
-      { type: 'p', text: 'Goodreads still has the biggest catalog and 150 million users, but many readers want a cleaner interface, better stats, or features it simply does not offer, like a reading timer or half-star ratings. Here are the strongest alternatives in 2026 and who each one is for. Nearly all of them import a Goodreads CSV, so trying one is low-risk.' },
+      { type: 'p', text: 'Goodreads still has the biggest catalog and [150 million users](https://en.wikipedia.org/wiki/Goodreads), but many readers want a cleaner interface, better stats, or features it simply does not offer, like a reading timer or half-star ratings. Here are the strongest alternatives in 2026 and who each one is for. Nearly all of them import a Goodreads CSV, so trying one is low-risk.' },
       { type: 'h2', text: '1. The StoryGraph, for analytics lovers' },
-      { type: 'p', text: 'Independent and beautifully data-rich, with mood and pace tags, content warnings, quarter-star ratings, and detailed charts. It passed five million readers in early 2026 and is the go-to for readers who love understanding their taste. Free, with an optional paid tier.' },
+      { type: 'p', text: 'Independent and beautifully data-rich, with mood and pace tags, content warnings, quarter-star ratings, and detailed charts. It [passed five million readers in early 2026](https://en.wikipedia.org/wiki/The_StoryGraph) and is the go-to for readers who love understanding their taste. Free, with an optional paid tier.' },
       { type: 'h2', text: '2. Fable, for book clubs' },
-      { type: 'p', text: 'Fable centers on social reading and clubs, with curated lists and group discussions, and was acquired by Scribd in 2025. A strong pick if community and shared reading are what you are after.' },
+      { type: 'p', text: 'Fable centers on social reading and clubs, with curated lists and group discussions, and was [acquired by Scribd in 2025](https://www.publishersweekly.com/pw/by-topic/digital/content-and-e-books/article/97975-everand-acquires-online-book-club-platform-fable.html). A strong pick if community and shared reading are what you are after.' },
       { type: 'h2', text: '3. Hardcover, for a polished all-rounder' },
       { type: 'p', text: 'Hardcover is a modern, well-designed general tracker that fixes many of Goodreads\' interface and stats complaints while keeping a familiar shelf-and-review model. A good default if you want a cleaner Goodreads.' },
       { type: 'h2', text: '4. Bookly, for session timing' },
@@ -364,7 +364,7 @@ export const POSTS: Post[] = [
       { type: 'p', text: 'The best reading trackers share a few traits: logging is fast enough that you actually keep it up, the metrics shown are motivating rather than just decorative, and there is some mechanism, whether stats, streaks, or social features, that pulls you back to the book. Catalog size and import support matter too, so you are not starting from zero.' },
       { type: 'h2', text: 'The contenders in 2026' },
       { type: 'ul', items: [
-        'Goodreads: the largest catalog and review community, with 150M+ users.',
+        'Goodreads: the largest catalog and review community, with [150M+ users](https://en.wikipedia.org/wiki/Goodreads).',
         'The StoryGraph: the best personal reading analytics, 5M+ readers.',
         'Hardcover: a polished, modern all-purpose tracker.',
         'Bookly: session timing and stats for solo readers.',
