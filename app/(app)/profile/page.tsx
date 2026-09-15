@@ -88,15 +88,6 @@ export default function ProfilePage() {
         <ProfileStat label="SESSIONS" value={s ? String(s.total_sessions) : '-'} />
       </div>
 
-      {/* Sticker collection */}
-      <section className="mt-8">
-        <h2 className="text-lg font-extrabold text-ink">Sticker collection</h2>
-        <p className="mt-0.5 text-sm text-muted">Pulled from a pack each time you share a session. Collect all 16.</p>
-        <div className="mt-3">
-          <StickerAlbum counts={stickers.data ?? {}} />
-        </div>
-      </section>
-
       {/* Reading now */}
       {reading.length > 0 ? (
         <section className="mt-8">
@@ -110,6 +101,15 @@ export default function ProfilePage() {
           </div>
         </section>
       ) : null}
+
+      {/* Sticker collection */}
+      <section className="mt-8">
+        <h2 className="text-lg font-extrabold text-ink">Sticker collection</h2>
+        <p className="mt-0.5 text-sm text-muted">Pulled from a pack each time you share a session. Collect all 16.</p>
+        <div className="mt-3">
+          <StickerAlbum counts={stickers.data ?? {}} />
+        </div>
+      </section>
 
       {/* Badges */}
       <section className="mt-8">

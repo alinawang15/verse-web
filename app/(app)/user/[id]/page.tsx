@@ -7,9 +7,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import { getPublicUser, getFollowCounts, isFollowing, followUser, unfollowUser, getUserProfileFeed } from '@/lib/social';
 import { getLifetimeStats } from '@/lib/profile';
+import { getStickerCounts } from '@/lib/sticker-store';
 import { formatVerses } from '@/lib/units';
 import { Avatar } from '@/components/Avatar';
 import { FeedCard } from '@/components/FeedCard';
+import { StickerAlbum } from '@/components/StickerAlbum';
 
 export default function UserProfilePage() {
   const params = useParams<{ id: string }>();
@@ -36,6 +38,7 @@ export default function UserProfilePage() {
     queryFn: () => getUserProfileFeed(id, user!.id),
     enabled: !!user && !!id,
   });
+  const stickers = useQuery({ queryKey: ['stickers', id], queryFn: () => getStickerCounts(id), enabled: !!id });
 
   const toggleFollow = async () => {
     if (!user) return;
@@ -90,6 +93,13 @@ export default function UserProfilePage() {
         <Stat label="STREAK" value={s ? String(s.current_streak) : '-'} />
         <Stat label="SESSIONS" value={s ? String(s.total_sessions) : '-'} />
       </div>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-extrabold text-ink">Sticker collection</h2>
+        <div className="mt-3">
+          <StickerAlbum counts={stickers.data ?? {}} />
+        </div>
+      </section>
 
       <h2 className="mt-8 text-lg font-extrabold text-ink">Activity</h2>
       <div className="mt-3 space-y-3">

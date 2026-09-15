@@ -168,50 +168,58 @@ export function StickerShareModal({
             </div>
           )}
 
-          {/* Primary action */}
-          <button
-            onClick={phase === 'revealed' ? () => { setPhase('sealed'); setPulled(null); } : open}
-            disabled={phase === 'opening'}
-            className="mt-4 w-full rounded-full bg-accent px-5 py-3.5 text-[15px] font-extrabold text-accent-fg transition hover:brightness-105 disabled:opacity-60"
-          >
-            {phase === 'revealed' ? 'Draw another' : phase === 'opening' ? 'Opening…' : 'Break the seal'}
-          </button>
+          {/* Primary action (only before the reveal; one pull per share) */}
+          {phase !== 'revealed' ? (
+            <button
+              onClick={open}
+              disabled={phase === 'opening'}
+              className="mt-4 w-full rounded-full bg-accent px-5 py-3.5 text-[15px] font-extrabold text-accent-fg transition hover:brightness-105 disabled:opacity-60"
+            >
+              {phase === 'opening' ? 'Opening…' : 'Break the seal'}
+            </button>
+          ) : null}
         </div>
 
         {/* Share card with the sticker (shown after reveal) */}
         {phase === 'revealed' && pulled ? (
           <div className="mt-4">
-            <div ref={cardRef} className="flex flex-col justify-between bg-paper" style={{ width: '100%', aspectRatio: '9 / 16', padding: 22 }}>
+            <div ref={cardRef} className="flex flex-col justify-between bg-paper" style={{ width: '100%', aspectRatio: '4 / 5', padding: 26 }}>
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-accent text-xs font-black text-accent-fg">v</span>
-                <span className="text-xs font-black tracking-[0.16em] text-ink">VERSE</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-black text-accent-fg">v</span>
+                <span className="text-sm font-black tracking-[0.16em] text-ink">VERSE</span>
               </div>
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <div className="micro-label tracking-[0.16em] text-accent-ink">READ TODAY</div>
-                  <div className="tabular text-ink" style={{ fontSize: 72, lineHeight: '0.9', letterSpacing: '-0.05em' }}>{heroVerses}</div>
-                  <div className="text-sm font-extrabold tracking-[0.1em] text-muted">VERSES</div>
-                </div>
-                <div style={{ transform: 'rotate(4deg)' }}>
-                  <StickerStamp sticker={pulled} width={112} notch="var(--color-paper)" />
-                </div>
-              </div>
-              <div className="flex gap-5">
-                <CardStat label="MIN" value={String(m.duration_minutes ?? 0)} />
-                {m.verses_per_hour != null ? <CardStat label="V/HR" value={Number(m.verses_per_hour).toFixed(1)} /> : null}
-                <CardStat label="STREAK" value={String(streak)} />
-              </div>
-              <div className="rounded-[14px] bg-accent-soft p-4">
-                <div className="micro-label tracking-[0.1em] text-accent-ink">NOW READING</div>
-                <div className="mt-1 line-clamp-2 text-base font-extrabold leading-tight text-ink">{m.book_title}</div>
-                {progressPct != null ? (
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
-                    <div className="h-full rounded-full bg-accent-ink" style={{ width: `${Math.min(100, progressPct)}%` }} />
+
+              <div className="flex flex-col gap-6">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="micro-label tracking-[0.16em] text-accent-ink">READ TODAY</div>
+                    <div className="tabular text-ink" style={{ fontSize: 88, lineHeight: '0.88', letterSpacing: '-0.05em' }}>{heroVerses}</div>
+                    <div className="mt-1 text-base font-extrabold tracking-[0.1em] text-muted">VERSES</div>
                   </div>
-                ) : null}
+                  <div className="shrink-0" style={{ transform: 'rotate(4deg)' }}>
+                    <StickerStamp sticker={pulled} width={158} notch="var(--color-paper)" />
+                  </div>
+                </div>
+
+                <div className="flex gap-7">
+                  <CardStat label="MIN" value={String(m.duration_minutes ?? 0)} />
+                  {m.verses_per_hour != null ? <CardStat label="V/HR" value={Number(m.verses_per_hour).toFixed(1)} /> : null}
+                  <CardStat label="STREAK" value={String(streak)} />
+                </div>
+
+                <div className="rounded-2xl bg-accent-soft p-4">
+                  <div className="micro-label tracking-[0.1em] text-accent-ink">NOW READING</div>
+                  <div className="mt-1 line-clamp-2 text-lg font-extrabold leading-tight text-ink">{m.book_title}</div>
+                  {progressPct != null ? (
+                    <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink/10">
+                      <div className="h-full rounded-full bg-accent-ink" style={{ width: `${Math.min(100, progressPct)}%` }} />
+                    </div>
+                  ) : null}
+                </div>
               </div>
+
               <div>
-                <div className="text-sm font-extrabold text-ink">@{authorName}</div>
+                <div className="text-base font-extrabold text-ink">@{authorName}</div>
                 <div className="micro-label mt-1 tracking-[0.16em] text-muted">PULLED {pulled.name.toUpperCase()}</div>
               </div>
             </div>
