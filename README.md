@@ -6,6 +6,8 @@ Live: **[verse-web-jet.vercel.app](https://verse-web-jet.vercel.app)**
 
 Verse turns reading into a habit you can see. This is the web version of the Verse iOS app (Expo / React Native), rebuilt as a Next.js website that reuses the same Supabase backend.
 
+![Verse landing page](docs/screenshot.png)
+
 ---
 
 ## Features
@@ -107,3 +109,7 @@ The blog under `/blog` is statically generated with per-post metadata,
 canonical URLs, Article and FAQPage structured data, and internal/external
 links. The `content/blog/<slug>/` folders hold the research artifacts (link
 map, outline, final article) used to produce each post.
+
+## License
+
+Proprietary. All rights reserved. See [`LICENSE`](./LICENSE).
