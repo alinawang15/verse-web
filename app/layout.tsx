@@ -18,6 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://versereading.com"),
   title: "Verse: Strava for readers",
   description: "Track pages. Compete with friends. Build a reading streak.",
 };

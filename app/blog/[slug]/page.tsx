@@ -98,7 +98,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     .sort((a, b) => (a.tag === post.tag ? -1 : 1) - (b.tag === post.tag ? -1 : 1))
     .slice(0, 3);
 
-  const site = 'https://verse.app'; // update to your production domain
+  const site = 'https://versereading.com';
   const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
