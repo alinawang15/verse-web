@@ -303,6 +303,7 @@ export default function Home() {
             <Link href="/login" className="transition hover:text-ink">Log in</Link>
             <Link href="/signup" className="transition hover:text-ink">Get started</Link>
             <Link href="/privacy" className="transition hover:text-ink">Privacy</Link>
+            <Link href="/terms" className="transition hover:text-ink">Terms</Link>
           </nav>
           <span className="text-sm text-faint">Built for people who read.</span>
         </div>

@@ -123,6 +123,7 @@ export default function PrivacyPage() {
       <footer className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-faint">
         <Link href="/" className="font-bold text-muted transition hover:text-ink">Verse</Link>
         <div className="flex gap-4">
+          <Link href="/terms" className="transition hover:text-ink">Terms</Link>
           <Link href="/about" className="transition hover:text-ink">About</Link>
           <Link href="/blog" className="transition hover:text-ink">Blog</Link>
         </div>
