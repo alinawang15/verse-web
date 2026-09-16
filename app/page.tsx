@@ -1,5 +1,15 @@
 import Link from "next/link";
 import { POSTS, formatPostDate } from "@/lib/blog";
+import { SET, TIERS, TIER_ORDER } from "@/lib/stickers";
+import { StickerStamp } from "@/components/StickerStamp";
+
+const STICKER_FAN = [
+  { id: 5, rot: -13, dy: 10, z: 1 },
+  { id: 7, rot: -6, dy: 2, z: 2 },
+  { id: 10, rot: 0, dy: -6, z: 3 },
+  { id: 15, rot: 7, dy: 2, z: 2 },
+  { id: 16, rot: 13, dy: 10, z: 1 },
+];
 
 const STEPS = [
   {
@@ -159,6 +169,52 @@ export default function Home() {
             same scale. No edition gets a head start.{" "}
             <Link href="/about" className="font-bold text-accent-ink underline underline-offset-2">Learn more</Link>
           </p>
+        </div>
+      </section>
+
+      {/* Sticker gacha */}
+      <section className="border-t border-line bg-surface">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2">
+          <div>
+            <p className="micro-label text-accent-ink">COLLECT AS YOU READ</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-ink sm:text-4xl">
+              Every session you share earns a sticker
+            </h2>
+            <p className="mt-4 max-w-lg text-lg text-muted">
+              Finish a reading session, share it, and open a pack from the Reader&rsquo;s Almanac. There
+              are 16 stickers to collect across five rarities, and the rare ones show up more often the
+              more you read and the longer your streak.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {TIER_ORDER.map((k) => (
+                <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-bold text-ink">
+                  <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: TIERS[k].color }} />
+                  {TIERS[k].name}
+                </span>
+              ))}
+            </div>
+            <Link href="/signup" className="mt-8 inline-block rounded-full bg-accent px-6 py-3 text-base font-extrabold text-accent-fg transition hover:brightness-105">
+              Start collecting →
+            </Link>
+          </div>
+
+          {/* Fanned sticker spread */}
+          <div className="flex justify-center overflow-x-auto py-6">
+            <div className="flex items-center">
+              {STICKER_FAN.map((f, i) => {
+                const sticker = SET.find((s) => s.id === f.id)!;
+                return (
+                  <div
+                    key={f.id}
+                    className="shrink-0"
+                    style={{ transform: `rotate(${f.rot}deg) translateY(${f.dy}px)`, marginLeft: i === 0 ? 0 : -36, zIndex: f.z }}
+                  >
+                    <StickerStamp sticker={sticker} width={150} notch="var(--color-surface)" />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
