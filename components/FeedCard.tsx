@@ -110,9 +110,9 @@ export function FeedCard({ item }: { item: FeedItem }) {
   };
 
   return (
-    <article className="rounded-[14px] border border-line bg-surface p-4">
+    <article className="min-w-0 rounded-[14px] border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
-        <Link href={`/user/${item.user_id}`}>
+        <Link href={`/user/${item.user_id}`} className="shrink-0">
           <Avatar uri={item.avatar_url} name={name} size={40} />
         </Link>
         <div className="min-w-0 flex-1 leading-tight">

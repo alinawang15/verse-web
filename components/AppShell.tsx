@@ -22,9 +22,9 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + '/');
 }
 
-function FeedbackIcon() {
+function FeedbackIcon({ className = 'h-[22px] w-[22px]' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
     </svg>
   );
@@ -102,15 +102,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/feed" className="text-xl font-black tracking-tight text-ink">
             Verse
           </Link>
-          <button
-            onClick={async () => {
-              await signOut();
-              router.replace('/login');
-            }}
-            className="text-xs font-bold text-faint"
-          >
-            Sign out
-          </button>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/feedback"
+              className="flex items-center gap-1.5 text-xs font-bold text-muted transition hover:text-ink"
+            >
+              <FeedbackIcon className="h-4 w-4" />
+              Feedback
+            </Link>
+            <button
+              onClick={async () => {
+                await signOut();
+                router.replace('/login');
+              }}
+              className="text-xs font-bold text-faint"
+            >
+              Sign out
+            </button>
+          </div>
         </header>
 
         <main className="w-full max-w-[1400px] flex-1 px-5 py-7 md:px-10 md:py-9">{children}</main>

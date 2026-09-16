@@ -137,6 +137,21 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Manifesto */}
+      <section className="border-t border-line">
+        <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center sm:py-24">
+          <h2 className="text-3xl font-black leading-[1.05] tracking-tight text-ink sm:text-5xl">
+            You read alone.
+            <br />
+            <span className="text-accent-ink">You don&rsquo;t have to.</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-muted">
+            Every run has Strava. Every workout has a tracker. Your reading life deserves the same
+            energy. Verse turns pages into progress you can see, share, and compete on.
+          </p>
+        </div>
+      </section>
+
       {/* How it works */}
       <section className="border-t border-line bg-surface">
         <div className="mx-auto w-full max-w-6xl px-6 py-20">
@@ -165,13 +180,15 @@ export default function Home() {
       {/* Verse unit callout */}
       <section className="border-y border-line bg-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-6 py-16 text-center">
+          <p className="micro-label text-accent-ink">SAME BOOK · SAME RACE · NO MATTER THE EDITION</p>
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-2xl font-black text-accent-fg">=</span>
           <h2 className="max-w-2xl text-3xl font-black tracking-tight text-ink sm:text-4xl">
             <span className="tabular text-accent-ink">1 verse</span> = 250 words
           </h2>
           <p className="max-w-xl text-muted">
-            Verse measures in verses, not pages, so Kindle, paperback, and audiobook all compete on the
-            same scale. No edition gets a head start.{" "}
+            We measure in verses, not pages. One verse is 250 words, whether you&rsquo;re on Kindle,
+            paperback, or audiobook. Your friend with the large-print edition doesn&rsquo;t get a head
+            start.{" "}
             <Link href="/about" className="font-bold text-accent-ink underline underline-offset-2">Learn more</Link>
           </p>
         </div>
@@ -225,7 +242,18 @@ export default function Home() {
 
       {/* Features */}
       <section className="mx-auto w-full max-w-6xl px-6 py-20">
-        <div className="grid gap-10 sm:grid-cols-3">
+        <div className="max-w-2xl">
+          <p className="micro-label text-accent-ink">READING, TOGETHER</p>
+          <h2 className="mt-3 text-3xl font-black leading-[1.05] tracking-tight text-ink sm:text-4xl">
+            Your friends are reading without you
+          </h2>
+          <p className="mt-4 text-lg text-muted">
+            See what they&rsquo;re into. Prop their sessions. Climb the weekly leaderboard. Break your
+            streak and they&rsquo;ll know. The best accountability partner is a little friendly
+            competition.
+          </p>
+        </div>
+        <div className="mt-12 grid gap-10 sm:grid-cols-3">
           {FEATURES.map((f) => (
             <div key={f.label} className="rounded-2xl border border-line bg-surface p-6">
               <p className="micro-label text-accent-ink">{f.label}</p>
