@@ -73,6 +73,12 @@ export default function LoginPage() {
         />
       </div>
 
+      <div className="mt-2 text-right">
+        <Link href="/forgot-password" className="text-sm font-bold text-muted transition hover:text-ink">
+          Forgot password?
+        </Link>
+      </div>
+
       {notice ? <p className="mt-3 text-sm font-medium text-warn">{notice}</p> : null}
       {error ? <p className="mt-3 text-sm font-medium text-down">{error}</p> : null}
 

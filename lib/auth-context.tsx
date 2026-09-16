@@ -38,6 +38,8 @@ type AuthState = {
   signIn: (args: { email: string; password: string }) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   resendConfirmation: (email: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+  sendPasswordReset: (email: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+  updatePassword: (password: string) => Promise<{ ok: true } | { ok: false; message: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (patch: ProfilePatch) => Promise<{ ok: true } | { ok: false; message: string }>;
@@ -100,6 +102,8 @@ const AuthContext = createContext<AuthState>({
   signIn: async () => {},
   signInWithGoogle: async () => {},
   resendConfirmation: async () => ({ ok: false, message: 'not ready' }),
+  sendPasswordReset: async () => ({ ok: false, message: 'not ready' }),
+  updatePassword: async () => ({ ok: false, message: 'not ready' }),
   signOut: async () => {},
   refreshProfile: async () => {},
   updateProfile: async () => ({ ok: false, message: 'not ready' }),
@@ -206,6 +210,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   }, []);
 
+  const sendPasswordReset = useCallback<AuthState['sendPasswordReset']>(async (email) => {
+    // The reset link routes through /auth/callback (which sets a recovery
+    // session), then on to /reset-password where the user picks a new password.
+    const redirectTo =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/auth/callback?next=/reset-password`
+        : undefined;
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (err) return { ok: false, message: err.message };
+    return { ok: true };
+  }, []);
+
+  const updatePassword = useCallback<AuthState['updatePassword']>(async (password) => {
+    const { error: err } = await supabase.auth.updateUser({ password });
+    if (err) return { ok: false, message: err.message };
+    return { ok: true };
+  }, []);
+
   const signIn = useCallback<AuthState['signIn']>(async ({ email, password }) => {
     setSigningIn(true);
     setError(null);
@@ -274,6 +296,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signIn,
         signInWithGoogle,
         resendConfirmation,
+        sendPasswordReset,
+        updatePassword,
         signOut,
         refreshProfile,
         updateProfile,
