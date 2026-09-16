@@ -2,6 +2,7 @@ import Link from "next/link";
 import { POSTS, formatPostDate } from "@/lib/blog";
 import { SET, TIERS, TIER_ORDER } from "@/lib/stickers";
 import { StickerStamp } from "@/components/StickerStamp";
+import { StickerIcon } from "@/components/StickerIcon";
 
 const STICKER_FAN = [
   { id: 5, rot: -13, dy: 10, z: 1 },
@@ -16,16 +17,25 @@ const STEPS = [
     n: "01",
     title: "Log a session",
     body: "Hit the live timer or log manually. Verse records your pages, time, and pace the moment you close the book.",
+    icon: "beetle",
+    bg: "#F1F1EA",
+    ink: "#7A7A6E",
   },
   {
     n: "02",
     title: "Keep your streak",
     body: "Read a little every day and watch your streak grow. Daily goals and milestone badges keep the habit alive.",
+    icon: "tortoise",
+    bg: "#FBEDE6",
+    ink: "#8E2C12",
   },
   {
     n: "03",
     title: "Race your friends",
     body: "Follow friends, prop their sessions, and climb a weekly leaderboard. Reading, finally, a team sport.",
+    icon: "crane",
+    bg: "#FFF4DA",
+    ink: "#8A6410",
   },
 ];
 
@@ -132,28 +142,23 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-6 py-20">
           <p className="micro-label text-accent-ink">HOW IT WORKS</p>
           <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight text-ink sm:text-4xl">Three steps to a reading habit that sticks</h2>
-          <div className="mt-12 grid gap-10 sm:grid-cols-3">
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
             {STEPS.map((s) => (
-              <div key={s.n}>
-                <div className="tabular text-3xl text-accent-ink">{s.n}</div>
-                <h3 className="mt-3 text-xl font-extrabold tracking-tight text-ink">{s.title}</h3>
+              <div key={s.n} className="rounded-2xl border border-line bg-paper p-6">
+                <div className="flex items-center justify-between">
+                  <span
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl"
+                    style={{ background: s.bg, color: s.ink }}
+                  >
+                    <StickerIcon icon={s.icon} className="h-11 w-11" />
+                  </span>
+                  <span className="tabular text-3xl text-accent-ink">{s.n}</span>
+                </div>
+                <h3 className="mt-5 text-xl font-extrabold tracking-tight text-ink">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="mx-auto w-full max-w-6xl px-6 py-20">
-        <div className="grid gap-10 sm:grid-cols-3">
-          {FEATURES.map((f) => (
-            <div key={f.label} className="rounded-2xl border border-line bg-surface p-6">
-              <p className="micro-label text-accent-ink">{f.label}</p>
-              <h3 className="mt-3 text-xl font-extrabold tracking-tight text-ink">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{f.body}</p>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -215,6 +220,19 @@ export default function Home() {
               })}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="mx-auto w-full max-w-6xl px-6 py-20">
+        <div className="grid gap-10 sm:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.label} className="rounded-2xl border border-line bg-surface p-6">
+              <p className="micro-label text-accent-ink">{f.label}</p>
+              <h3 className="mt-3 text-xl font-extrabold tracking-tight text-ink">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{f.body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
