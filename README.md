@@ -2,7 +2,7 @@
 
 **Strava for readers.** Track pages, keep a daily streak, and race your friends up a weekly leaderboard.
 
-Live: **[verse-web-jet.vercel.app](https://verse-web-jet.vercel.app)**
+Live: **[versereading.com](https://versereading.com)**
 
 Verse turns reading into a habit you can see. This is the web version of the Verse iOS app (Expo / React Native), rebuilt as a Next.js website that reuses the same Supabase backend.
 
@@ -18,8 +18,10 @@ Verse turns reading into a habit you can see. This is the web version of the Ver
 - **Activity feed** with props (claps) and comments
 - **Weekly leaderboard** and social following
 - **Stats**: weekly totals, goal ring, activity heatmap, and personal records
+- **Reader's Almanac stickers**: share a session to open a pack and collect a 16-sticker set across five rarities, with rare pulls weighted by how much you read and your streak
 - **Goodreads import** (CSV) and shareable session cards
 - **Multi-step onboarding** and email/password auth
+- **In-app feedback** form
 - **Marketing site**: landing, About, Privacy, and a 15-post SEO/AEO **blog**
 
 ## Tech stack
@@ -45,11 +47,15 @@ app/
   blog/              Blog index + [slug] posts (static, with JSON-LD)
   about, privacy/    Marketing pages
   auth/callback/     Email-confirmation handler
-components/          Reusable UI (AppShell, FeedCard, Avatar, Cover, ui/*)
+components/          Reusable UI (AppShell, FeedCard, Avatar, Cover, ui/*,
+                     and the Sticker* components for the Reader's Almanac)
 lib/                 Business logic + data access, ported from the iOS app
-                     (stats, streaks, goals, social, books, sessions, blog, ...)
-supabase/            Database schema, migrations, and edge functions
+                     (stats, streaks, goals, social, books, sessions, blog,
+                     stickers, sticker-store, ...)
+supabase/            Database schema, migrations, edge functions, and the
+                     feedback / stickers table setup
 content/blog/        Content-ops artifacts per keyword (link map, outline, article)
+docs/                Repo assets (README screenshot)
 proxy.ts            Supabase session refresh (Next 16 middleware convention)
 ```
 
@@ -87,7 +93,7 @@ The app needs the database schema applied to your Supabase project. See
 1. Paste [`supabase/schema.sql`](./supabase/schema.sql) into the Supabase SQL Editor and run it once (creates all tables, RLS, and RPCs).
 2. Run [`supabase/feedback.sql`](./supabase/feedback.sql) for the in-app feedback table.
 3. Run [`supabase/stickers.sql`](./supabase/stickers.sql) for the Reader's Almanac sticker collection.
-3. For development, turn **Confirm email** off under Authentication, or configure custom SMTP for production.
+4. For development, turn **Confirm email** off under Authentication, or configure custom SMTP for production.
 
 ## Scripts
 
@@ -100,9 +106,10 @@ npm run lint     # eslint
 
 ## Deployment
 
-Deployed on Vercel and connected to this GitHub repo, so pushes to `main`
-deploy automatically. The two `NEXT_PUBLIC_SUPABASE_*` variables must be set in
-the Vercel project's environment settings.
+Deployed on Vercel at [versereading.com](https://versereading.com) and connected
+to this GitHub repo, so pushes to `main` deploy automatically. The two
+`NEXT_PUBLIC_SUPABASE_*` variables must be set in the Vercel project's
+environment settings.
 
 ## Content and SEO
 
