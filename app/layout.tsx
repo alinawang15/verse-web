@@ -17,10 +17,27 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const DESCRIPTION =
+  "Track pages. Compete with friends. Build a reading streak.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://versereading.com"),
   title: "Verse: Strava for readers",
-  description: "Track pages. Compete with friends. Build a reading streak.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Verse",
+    url: "/",
+    title: "Verse: Strava for readers",
+    description: DESCRIPTION,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Verse: Strava for readers" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Verse: Strava for readers",
+    description: DESCRIPTION,
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
