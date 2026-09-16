@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { TextField } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,6 +47,14 @@ export default function LoginPage() {
       <p className="micro-label mb-6 text-accent-ink">VERSE</p>
       <h1 className="text-4xl font-black tracking-tight text-ink">Welcome back</h1>
       <p className="mt-1 mb-8 text-muted">Log in to keep your streak alive.</p>
+
+      <GoogleSignInButton />
+
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-line" />
+        <span className="micro-label text-faint">or</span>
+        <span className="h-px flex-1 bg-line" />
+      </div>
 
       <div className="space-y-3">
         <TextField

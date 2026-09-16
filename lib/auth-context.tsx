@@ -36,6 +36,7 @@ type AuthState = {
     displayName: string;
   }) => Promise<{ needsConfirmation: boolean }>;
   signIn: (args: { email: string; password: string }) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   resendConfirmation: (email: string) => Promise<{ ok: true } | { ok: false; message: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -55,15 +56,29 @@ async function ensureProfileRow(
   if (existing) return existing as Profile;
 
   // Fall back to metadata captured at signUp (survives the email-confirmation
-  // round-trip, where the confirming browser has no in-memory extras).
-  const meta = (user.user_metadata ?? {}) as { username?: string; display_name?: string };
-  const username =
-    extras?.username ?? meta.username ?? user.email?.split('@')[0] ?? user.id.slice(0, 8);
-  const displayName = extras?.displayName ?? meta.display_name ?? username;
+  // round-trip), or to what an OAuth provider like Google returns.
+  const meta = (user.user_metadata ?? {}) as {
+    username?: string;
+    display_name?: string;
+    full_name?: string;
+    name?: string;
+    avatar_url?: string;
+    picture?: string;
+  };
+  // A provided username (email/password signup) is used as-is; an auto-derived
+  // one gets a short id suffix so two people with the same email prefix (or an
+  // OAuth signup, which supplies no username) can't collide and get locked out.
+  const providedUsername = extras?.username ?? meta.username;
+  const fallbackBase =
+    (user.email?.split('@')[0] ?? 'reader').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'reader';
+  const username = providedUsername ?? `${fallbackBase}_${user.id.slice(0, 4)}`;
+  const displayName =
+    extras?.displayName ?? meta.display_name ?? meta.full_name ?? meta.name ?? username;
+  const avatarUrl = meta.avatar_url ?? meta.picture ?? null;
 
   const { data, error } = await supabase
     .from('users')
-    .insert({ id: user.id, username, display_name: displayName })
+    .insert({ id: user.id, username, display_name: displayName, avatar_url: avatarUrl })
     .select(PROFILE_COLS)
     .single();
 
@@ -83,6 +98,7 @@ const AuthContext = createContext<AuthState>({
   error: null,
   signUp: async () => ({ needsConfirmation: false }),
   signIn: async () => {},
+  signInWithGoogle: async () => {},
   resendConfirmation: async () => ({ ok: false, message: 'not ready' }),
   signOut: async () => {},
   refreshProfile: async () => {},
@@ -153,6 +169,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setError(message);
       throw e;
     } finally {
+      setSigningIn(false);
+    }
+  }, []);
+
+  const signInWithGoogle = useCallback<AuthState['signInWithGoogle']>(async () => {
+    setSigningIn(true);
+    setError(null);
+    // Send the user to Google, then back to /auth/callback (which exchanges the
+    // code for a session). New users land on /feed and the app's onboarding gate
+    // routes them into onboarding; returning users go straight to the feed.
+    const redirectTo =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/auth/callback?next=/feed`
+        : undefined;
+    const { error: err } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo },
+    });
+    // On success the browser redirects to Google, so we only reach here on error.
+    if (err) {
+      setError(err.message);
       setSigningIn(false);
     }
   }, []);
@@ -235,6 +272,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error,
         signUp,
         signIn,
+        signInWithGoogle,
         resendConfirmation,
         signOut,
         refreshProfile,
