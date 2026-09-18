@@ -66,6 +66,9 @@ export default function ProfilePage() {
         <Link href="/profile/edit" className="rounded-full border border-line px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">
           Edit profile
         </Link>
+        <Link href="/stats" className="rounded-full border border-line px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2 md:hidden">
+          Stats
+        </Link>
         <Link href="/import" className="rounded-full border border-line px-4 py-2 text-sm font-bold text-ink transition hover:bg-surface-2">
           Import from Goodreads
         </Link>

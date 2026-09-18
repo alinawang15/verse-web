@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
-import { FeedIcon, StatsIcon, TrophyIcon, PersonIcon, BookPlusIcon } from './nav-icons';
+import { FeedIcon, StatsIcon, TrophyIcon, PersonIcon, BookPlusIcon, BookshelfIcon } from './nav-icons';
 
 type NavItem = {
   href: string;
@@ -11,9 +11,20 @@ type NavItem = {
   Icon: (p: { className?: string }) => React.ReactNode;
 };
 
+// Full nav for the desktop sidebar.
 const NAV: NavItem[] = [
   { href: '/feed', label: 'Feed', Icon: FeedIcon },
+  { href: '/bookshelf', label: 'Bookshelf', Icon: BookshelfIcon },
   { href: '/stats', label: 'Stats', Icon: StatsIcon },
+  { href: '/leaderboard', label: 'Ranks', Icon: TrophyIcon },
+  { href: '/profile', label: 'Profile', Icon: PersonIcon },
+];
+
+// Mobile bottom bar fits four tabs around the center button; Stats lives in
+// the sidebar and is linked from the profile page.
+const MOBILE_NAV: NavItem[] = [
+  { href: '/feed', label: 'Feed', Icon: FeedIcon },
+  { href: '/bookshelf', label: 'Shelf', Icon: BookshelfIcon },
   { href: '/leaderboard', label: 'Ranks', Icon: TrophyIcon },
   { href: '/profile', label: 'Profile', Icon: PersonIcon },
 ];
@@ -127,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex items-end justify-around border-t border-line bg-surface pb-6 pt-2 md:hidden">
-        {NAV.slice(0, 2).map(({ href, label, Icon }) => (
+        {MOBILE_NAV.slice(0, 2).map(({ href, label, Icon }) => (
           <TabLink key={href} href={href} label={label} Icon={Icon} active={isActive(pathname, href)} />
         ))}
 
@@ -139,7 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <BookPlusIcon className="h-6 w-6" />
         </Link>
 
-        {NAV.slice(2).map(({ href, label, Icon }) => (
+        {MOBILE_NAV.slice(2).map(({ href, label, Icon }) => (
           <TabLink key={href} href={href} label={label} Icon={Icon} active={isActive(pathname, href)} />
         ))}
       </nav>

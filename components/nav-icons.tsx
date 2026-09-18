@@ -43,6 +43,17 @@ export function PersonIcon({ className = '' }: IconProps) {
   );
 }
 
+export function BookshelfIcon({ className = '' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${base} ${className}`}>
+      <path d="M4 21h16" />
+      <rect x="5" y="6" width="3.4" height="13" rx="0.5" />
+      <rect x="9.8" y="4" width="3.4" height="15" rx="0.5" />
+      <path d="M15.6 8.2l3.2.7-2.4 10.8-3.2-.7" />
+    </svg>
+  );
+}
+
 export function BookPlusIcon({ className = '' }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
