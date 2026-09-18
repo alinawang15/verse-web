@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import {
   getLibrary,
@@ -183,6 +183,11 @@ function AddBookModal({ userId, onClose }: { userId: string; onClose: () => void
     queryKey: ['ol-search', debounced],
     queryFn: ({ signal }) => searchOpenLibrary(debounced, 12, signal),
     enabled: debounced.length >= 3,
+    // Keep the last results on screen while the next query loads (no blank
+    // flash), and cache each term so re-searching it is instant.
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 
   const add = async (r: OpenLibraryResult) => {
@@ -232,7 +237,12 @@ function AddBookModal({ userId, onClose }: { userId: string; onClose: () => void
           <span className="self-center text-xs text-faint">Add to this shelf</span>
         </div>
 
-        <div className="mt-4 max-h-[50vh] space-y-2 overflow-y-auto">
+        <div
+          className={
+            'mt-4 max-h-[50vh] space-y-2 overflow-y-auto transition-opacity ' +
+            (results.isFetching && !results.isLoading ? 'opacity-60' : '')
+          }
+        >
           {debounced.length < 3 ? (
             <p className="py-8 text-center text-sm text-faint">Type at least 3 characters to search.</p>
           ) : results.isLoading ? (

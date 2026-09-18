@@ -56,7 +56,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Verse
         </Link>
 
-        <nav className="mt-8 flex flex-col gap-1">
+        <Link
+          href="/log"
+          className="mt-8 flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 text-[15px] font-extrabold text-accent-fg transition hover:brightness-105"
+        >
+          <BookPlusIcon className="h-5 w-5" />
+          Log a session
+        </Link>
+
+        <nav className="mt-6 flex flex-col gap-1">
           {NAV.map(({ href, label, Icon }) => {
             const active = isActive(pathname, href);
             return (
@@ -74,14 +82,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-
-        <Link
-          href="/log"
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 text-[15px] font-extrabold text-accent-fg transition hover:brightness-105"
-        >
-          <BookPlusIcon className="h-5 w-5" />
-          Log a session
-        </Link>
 
         <div className="mt-auto pt-6">
           <Link
