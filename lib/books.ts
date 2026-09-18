@@ -324,6 +324,37 @@ export async function getLibrary(userId: string): Promise<LibraryEntry[]> {
   return (data as any[]).map((row) => ({ ...row, book: row.book as Book })) as LibraryEntry[];
 }
 
+/** Book ids the user has marked private. Returns an empty set if the privacy
+ *  column has not been applied yet (supabase/privacy.sql), so callers never break. */
+export async function getPrivateBookIds(userId: string): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from('user_books')
+    .select('book_id')
+    .eq('user_id', userId)
+    .eq('is_private', true);
+  if (error) {
+    console.warn('getPrivateBookIds failed:', error.message);
+    return new Set();
+  }
+  return new Set((data ?? []).map((r) => r.book_id as string));
+}
+
+/** Mark a book private or public for this user. Private hides its sessions and
+ *  feed events from everyone else (enforced in RLS by supabase/privacy.sql). */
+export async function setBookPrivacy(args: {
+  userId: string;
+  bookId: string;
+  isPrivate: boolean;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { error } = await supabase
+    .from('user_books')
+    .update({ is_private: args.isPrivate })
+    .eq('user_id', args.userId)
+    .eq('book_id', args.bookId);
+  if (error) return { ok: false, message: error.message };
+  return { ok: true };
+}
+
 export async function getBook(bookId: string): Promise<Book | null> {
   const { data, error } = await supabase
     .from('books')

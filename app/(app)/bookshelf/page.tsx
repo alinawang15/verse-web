@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
-import { getLibrary, type LibraryEntry, type UserBookStatus } from '@/lib/books';
+import { getLibrary, getPrivateBookIds, type LibraryEntry, type UserBookStatus } from '@/lib/books';
 import { Cover } from '@/components/Cover';
 
 const SHELVES: { status: UserBookStatus; label: string }[] = [
@@ -17,6 +17,11 @@ export default function BookshelfPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['library', user?.id],
     queryFn: () => getLibrary(user!.id),
+    enabled: !!user,
+  });
+  const privateIds = useQuery({
+    queryKey: ['private-books', user?.id],
+    queryFn: () => getPrivateBookIds(user!.id),
     enabled: !!user,
   });
 
@@ -60,7 +65,7 @@ export default function BookshelfPage() {
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
                   {books.map((entry) => (
-                    <BookTile key={entry.book_id} entry={entry} />
+                    <BookTile key={entry.book_id} entry={entry} isPrivate={privateIds.data?.has(entry.book_id) ?? false} />
                   ))}
                 </div>
               </section>
@@ -72,7 +77,7 @@ export default function BookshelfPage() {
   );
 }
 
-function BookTile({ entry }: { entry: LibraryEntry }) {
+function BookTile({ entry, isPrivate }: { entry: LibraryEntry; isPrivate: boolean }) {
   const b = entry.book;
   const pct =
     entry.status === 'reading' && b.total_pages && entry.current_page
@@ -81,7 +86,21 @@ function BookTile({ entry }: { entry: LibraryEntry }) {
 
   return (
     <Link href={`/book/${entry.book_id}`} className="group block">
-      <Cover url={b.cover_url} title={b.title} className="transition group-hover:opacity-90" />
+      <div className="relative">
+        <Cover url={b.cover_url} title={b.title} className="transition group-hover:opacity-90" />
+        {isPrivate ? (
+          <span
+            className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-paper"
+            title="Private"
+            aria-label="Private"
+          >
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+        ) : null}
+      </div>
       {pct != null ? (
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-line" title={`${pct}%`}>
           <div className="h-full rounded-full bg-accent-ink" style={{ width: `${pct}%` }} />

@@ -93,7 +93,8 @@ The app needs the database schema applied to your Supabase project. See
 1. Paste [`supabase/schema.sql`](./supabase/schema.sql) into the Supabase SQL Editor and run it once (creates all tables, RLS, and RPCs).
 2. Run [`supabase/feedback.sql`](./supabase/feedback.sql) for the in-app feedback table.
 3. Run [`supabase/stickers.sql`](./supabase/stickers.sql) for the Reader's Almanac sticker collection.
-4. For development, turn **Confirm email** off under Authentication, or configure custom SMTP for production.
+4. Run [`supabase/privacy.sql`](./supabase/privacy.sql) for the per-book privacy toggle (adds `is_private` and the RLS that hides private books from other users).
+5. For development, turn **Confirm email** off under Authentication, or configure custom SMTP for production.
 
 ## Scripts
 
