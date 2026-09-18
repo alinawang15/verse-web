@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import { getLifetimeStats, computeBadges, type Badge } from '@/lib/profile';
 import { getFollowCounts } from '@/lib/social';
-import { getLibrary } from '@/lib/books';
+import { getLibrary, getPrivateBookIds } from '@/lib/books';
 import { getStickerCounts } from '@/lib/sticker-store';
 import { formatVerses } from '@/lib/units';
 import { Avatar } from '@/components/Avatar';
@@ -32,6 +32,7 @@ export default function ProfilePage() {
   const counts = useQuery({ queryKey: ['follow-counts', user?.id], queryFn: () => getFollowCounts(user!.id), enabled: !!user });
   const library = useQuery({ queryKey: ['library', user?.id], queryFn: () => getLibrary(user!.id), enabled: !!user });
   const stickers = useQuery({ queryKey: ['stickers', user?.id], queryFn: () => getStickerCounts(user!.id), enabled: !!user });
+  const privateIds = useQuery({ queryKey: ['private-books', user?.id], queryFn: () => getPrivateBookIds(user!.id), enabled: !!user });
 
   const name = profile?.display_name ?? profile?.username ?? 'Reader';
   const s = stats.data;
@@ -97,8 +98,9 @@ export default function ProfilePage() {
           <h2 className="text-lg font-extrabold text-ink">Reading now</h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {reading.map((e) => (
-              <Link key={e.book_id} href={`/book/${e.book_id}`} className="w-16 shrink-0">
+              <Link key={e.book_id} href={`/book/${e.book_id}`} className="relative w-16 shrink-0">
                 <Cover url={e.book.cover_url} title={e.book.title} />
+                {privateIds.data?.has(e.book_id) ? <LockBadge /> : null}
               </Link>
             ))}
           </div>
@@ -142,14 +144,30 @@ export default function ProfilePage() {
           <h2 className="text-lg font-extrabold text-ink">Finished · {finished.length}</h2>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {finished.map((e) => (
-              <Link key={e.book_id} href={`/book/${e.book_id}`} className="w-16 shrink-0">
+              <Link key={e.book_id} href={`/book/${e.book_id}`} className="relative w-16 shrink-0">
                 <Cover url={e.book.cover_url} title={e.book.title} />
+                {privateIds.data?.has(e.book_id) ? <LockBadge /> : null}
               </Link>
             ))}
           </div>
         </section>
       ) : null}
     </div>
+  );
+}
+
+function LockBadge() {
+  return (
+    <span
+      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-paper"
+      title="Private"
+      aria-label="Private"
+    >
+      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+    </span>
   );
 }
 
