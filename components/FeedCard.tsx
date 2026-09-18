@@ -127,8 +127,11 @@ export function FeedCard({ item }: { item: FeedItem }) {
       </div>
 
       {showCover && (m.book_title || m.book_cover_url) ? (
-        <div className="mt-3 flex gap-3">
-          <Link href={item.book_id ? `/book/${item.book_id}` : '#'} className="w-14 shrink-0">
+        <div className={'mt-3 flex gap-3' + (item.event_type === 'session' ? '' : ' items-center')}>
+          <Link
+            href={item.book_id ? `/book/${item.book_id}` : '#'}
+            className={(item.event_type === 'session' ? 'w-14' : 'w-11') + ' shrink-0'}
+          >
             <Cover url={m.book_cover_url} title={m.book_title} />
           </Link>
           <div className="min-w-0 flex-1">

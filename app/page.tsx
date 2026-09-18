@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { POSTS, formatPostDate } from "@/lib/blog";
-import { SET, TIERS, TIER_ORDER } from "@/lib/stickers";
+import { SET } from "@/lib/stickers";
 import { StickerStamp } from "@/components/StickerStamp";
 import { StickerIcon } from "@/components/StickerIcon";
 
@@ -16,7 +16,7 @@ const STEPS = [
   {
     n: "01",
     title: "Log a session",
-    body: "Hit the live timer or log manually. Verse records your pages, time, and pace the moment you close the book.",
+    body: "Import your Goodreads library in minutes, then log each session with a live timer or a quick manual entry. Verse captures your pages, time, and pace.",
     icon: "beetle",
     bg: "#F1F1EA",
     ink: "#7A7A6E",
@@ -32,7 +32,7 @@ const STEPS = [
   {
     n: "03",
     title: "Race your friends",
-    body: "Follow friends, prop their sessions, and climb a weekly leaderboard. Reading, finally, a team sport.",
+    body: "Follow friends, cheer their sessions, and climb a weekly leaderboard. Reading, finally, a team sport.",
     icon: "crane",
     bg: "#FFF4DA",
     ink: "#8A6410",
@@ -78,17 +78,18 @@ export default function Home() {
           <div>
             <p className="micro-label mb-5 text-accent-ink">STRAVA FOR READERS</p>
             <h1 className="text-5xl font-black leading-[0.95] tracking-tight text-ink sm:text-6xl xl:text-7xl">
-              Track pages.
+              You read alone.
               <br />
-              Compete with{" "}
+              You don&rsquo;t{" "}
               <span className="relative whitespace-nowrap">
                 <span className="absolute inset-x-0 bottom-1 h-4 -skew-y-1 bg-accent" aria-hidden />
-                <span className="relative">friends.</span>
+                <span className="relative">have to.</span>
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted">
-              Verse turns reading into a habit you can see. Log sessions, keep your streak alive, and
-              race your friends up the weekly leaderboard.
+              Verse is a reading tracker with a scoreboard. Log a session, keep a daily streak, and
+              race friends up a weekly leaderboard. Everything counts in verses, not pages
+              (1 verse = 250 words), so Kindle, paperback, and audiobook compete on the same scale.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="rounded-full bg-accent px-6 py-3 text-base font-extrabold text-accent-fg shadow-sm transition hover:brightness-105">Start reading →</Link>
@@ -137,17 +138,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Manifesto */}
-      <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-4xl px-6 py-20 text-center sm:py-24">
-          <h2 className="text-3xl font-black leading-[1.05] tracking-tight text-ink sm:text-5xl">
-            You read alone.
-            <br />
-            <span className="text-accent-ink">You don&rsquo;t have to.</span>
+      {/* Verse unit callout */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-6 py-16 text-center">
+          <p className="micro-label text-accent-ink">SAME BOOK · SAME RACE · NO MATTER THE EDITION</p>
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-2xl font-black text-accent-fg">=</span>
+          <h2 className="max-w-2xl text-3xl font-black tracking-tight text-ink sm:text-4xl">
+            <span className="tabular text-accent-ink">1 verse</span> = 250 words
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-muted">
-            Every run has Strava. Every workout has a tracker. Your reading life deserves the same
-            energy. Verse turns pages into progress you can see, share, and compete on.
+          <p className="max-w-xl text-muted">
+            We measure in verses, not pages. One verse is 250 words, whether you&rsquo;re on Kindle,
+            paperback, or audiobook. Your friend with the large-print edition doesn&rsquo;t get a head
+            start.{" "}
+            <Link href="/about" className="font-bold text-accent-ink underline underline-offset-2">Learn more</Link>
           </p>
         </div>
       </section>
@@ -177,66 +180,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Verse unit callout */}
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-6 py-16 text-center">
-          <p className="micro-label text-accent-ink">SAME BOOK · SAME RACE · NO MATTER THE EDITION</p>
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-2xl font-black text-accent-fg">=</span>
-          <h2 className="max-w-2xl text-3xl font-black tracking-tight text-ink sm:text-4xl">
-            <span className="tabular text-accent-ink">1 verse</span> = 250 words
-          </h2>
-          <p className="max-w-xl text-muted">
-            We measure in verses, not pages. One verse is 250 words, whether you&rsquo;re on Kindle,
-            paperback, or audiobook. Your friend with the large-print edition doesn&rsquo;t get a head
-            start.{" "}
-            <Link href="/about" className="font-bold text-accent-ink underline underline-offset-2">Learn more</Link>
-          </p>
-        </div>
-      </section>
-
-      {/* Sticker gacha */}
+      {/* Collectible stickers (compact) */}
       <section className="border-t border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2">
-          <div>
-            <p className="micro-label text-accent-ink">COLLECT AS YOU READ</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-ink sm:text-4xl">
-              Every session you share earns a sticker
-            </h2>
-            <p className="mt-4 max-w-lg text-lg text-muted">
-              Finish a reading session, share it, and open a pack from the Reader&rsquo;s Almanac. There
-              are 16 stickers to collect across five rarities, and the rare ones show up more often the
-              more you read and the longer your streak.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {TIER_ORDER.map((k) => (
-                <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-bold text-ink">
-                  <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: TIERS[k].color }} />
-                  {TIERS[k].name}
-                </span>
-              ))}
-            </div>
-            <Link href="/signup" className="mt-8 inline-block rounded-full bg-accent px-6 py-3 text-base font-extrabold text-accent-fg transition hover:brightness-105">
-              Start collecting →
-            </Link>
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-6 px-6 py-14 text-center sm:flex-row sm:text-left">
+          <div className="flex shrink-0 items-center">
+            {STICKER_FAN.slice(1, 4).map((f, i) => {
+              const sticker = SET.find((s) => s.id === f.id)!;
+              return (
+                <div
+                  key={f.id}
+                  className="shrink-0"
+                  style={{ transform: `rotate(${f.rot}deg)`, marginLeft: i === 0 ? 0 : -26, zIndex: f.z }}
+                >
+                  <StickerStamp sticker={sticker} width={88} notch="var(--color-surface)" />
+                </div>
+              );
+            })}
           </div>
-
-          {/* Fanned sticker spread */}
-          <div className="flex justify-center overflow-x-auto py-6">
-            <div className="flex items-center">
-              {STICKER_FAN.map((f, i) => {
-                const sticker = SET.find((s) => s.id === f.id)!;
-                return (
-                  <div
-                    key={f.id}
-                    className="shrink-0"
-                    style={{ transform: `rotate(${f.rot}deg) translateY(${f.dy}px)`, marginLeft: i === 0 ? 0 : -36, zIndex: f.z }}
-                  >
-                    <StickerStamp sticker={sticker} width={150} notch="var(--color-surface)" />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <p className="max-w-md text-lg text-muted">
+            And every session you share earns a collectible reading sticker.{" "}
+            <Link href="/signup" className="font-bold text-accent-ink underline underline-offset-2">Start collecting</Link>
+          </p>
         </div>
       </section>
 
@@ -245,12 +209,12 @@ export default function Home() {
         <div className="max-w-2xl">
           <p className="micro-label text-accent-ink">READING, TOGETHER</p>
           <h2 className="mt-3 text-3xl font-black leading-[1.05] tracking-tight text-ink sm:text-4xl">
-            Your friends are reading without you
+            Break your streak and they&rsquo;ll know
           </h2>
           <p className="mt-4 text-lg text-muted">
-            See what they&rsquo;re into. Prop their sessions. Climb the weekly leaderboard. Break your
-            streak and they&rsquo;ll know. The best accountability partner is a little friendly
-            competition.
+            Follow friends and cheer each other on. Climb a weekly leaderboard together. When your
+            streak is on the line and everyone can see it, you open the book. The best accountability
+            partner is a little friendly competition.
           </p>
         </div>
         <div className="mt-12 grid gap-10 sm:grid-cols-3">
