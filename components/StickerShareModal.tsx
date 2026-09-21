@@ -5,13 +5,23 @@ import { toPng } from 'html-to-image';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FeedItem } from '@/lib/social';
 import { useAuth } from '@/lib/auth-context';
-import { formatVerses } from '@/lib/units';
 import { getStreak } from '@/lib/streaks';
 import { drawSticker, tierOdds, formatPct, TIERS, type Sticker } from '@/lib/stickers';
 import { recordStickerPull } from '@/lib/sticker-store';
 import { StickerStamp } from './StickerStamp';
 
 type Phase = 'sealed' | 'opening' | 'revealed';
+type Layout = 'numeral' | 'stamp' | 'ticket';
+type Bg = 'photo' | 'transparent';
+
+const ACCENT = '#D6F84C';
+const INK = '#FBFBF7';
+const RULE = 'rgba(251,251,247,0.28)';
+const MONO = 'var(--font-mono)';
+
+// A fixed pixel width keeps the postage stamp (sized in px) proportional; the
+// export multiplies this by pixelRatio, so the PNG is story-resolution.
+const CARD_W = 300;
 
 export function StickerShareModal({
   item,
@@ -31,6 +41,8 @@ export function StickerShareModal({
   const [pulled, setPulled] = useState<Sticker | null>(null);
   const [streak, setStreak] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [layout, setLayout] = useState<Layout>('stamp');
+  const [bg, setBg] = useState<Bg>('photo');
 
   const versesToday = Math.round(m.verses ?? 0);
 
@@ -56,7 +68,8 @@ export function StickerShareModal({
 
   const render = async (): Promise<Blob | null> => {
     if (!cardRef.current) return null;
-    const dataUrl = await toPng(cardRef.current, { pixelRatio: 3, cacheBust: true });
+    // No backgroundColor override: transparent layouts export with real alpha.
+    const dataUrl = await toPng(cardRef.current, { pixelRatio: 4, cacheBust: true });
     return (await fetch(dataUrl)).blob();
   };
   const download = async () => {
@@ -67,7 +80,7 @@ export function StickerShareModal({
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'verse-sticker.png';
+        a.download = `verse-${layout}${bg === 'transparent' ? '-transparent' : ''}.png`;
         a.click();
         URL.revokeObjectURL(url);
       }
@@ -95,8 +108,10 @@ export function StickerShareModal({
   };
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
-  const heroVerses = formatVerses(m.verses, { abbreviated: true }).replace(' v', '');
-  const progressPct = m.book_progress_pct ?? null;
+  const isPhoto = bg === 'photo';
+  const cardBg = isPhoto ? '#151510' : 'transparent';
+  const shadow = isPhoto ? 'none' : '0 1px 10px rgba(0,0,0,0.5)';
+  const notch = isPhoto ? '#151510' : 'transparent';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose}>
@@ -130,13 +145,13 @@ export function StickerShareModal({
                 }}
               >
                 <div>
-                  <div className="font-mono text-[10px] tracking-[0.2em] opacity-75" style={{ fontFamily: 'var(--font-mono)' }}>VERSE PRESS</div>
+                  <div className="text-[10px] tracking-[0.2em] opacity-75" style={{ fontFamily: MONO }}>VERSE PRESS</div>
                   <div className="mt-3 text-3xl font-black leading-[0.96] tracking-tight">Reader&rsquo;s<br />Almanac</div>
                   <div className="mt-3 h-0.5 w-10 bg-accent" />
                 </div>
                 <div className="flex items-end justify-between">
-                  <div className="text-[10px] leading-[1.7] tracking-[0.14em] opacity-80" style={{ fontFamily: 'var(--font-mono)' }}>ONE STICKER<br />16 IN THE SET</div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-[#F7EFE4]/60 text-[9px] tracking-[0.1em]" style={{ fontFamily: 'var(--font-mono)' }}>SEAL</div>
+                  <div className="text-[10px] leading-[1.7] tracking-[0.14em] opacity-80" style={{ fontFamily: MONO }}>ONE STICKER<br />16 IN THE SET</div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-[#F7EFE4]/60 text-[9px] tracking-[0.1em]" style={{ fontFamily: MONO }}>SEAL</div>
                 </div>
               </div>
             ) : pulled ? (
@@ -180,51 +195,73 @@ export function StickerShareModal({
           ) : null}
         </div>
 
-        {/* Share card with the sticker (shown after reveal) */}
+        {/* Share card: pick a layout + background, then share/save */}
         {phase === 'revealed' && pulled ? (
           <div className="mt-4">
-            <div ref={cardRef} className="flex flex-col justify-between bg-paper" style={{ width: '100%', aspectRatio: '4 / 5', padding: 26 }}>
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-black text-accent-fg">v</span>
-                <span className="text-sm font-black tracking-[0.16em] text-ink">VERSE</span>
-              </div>
+            <div className="flex flex-col gap-2 rounded-2xl bg-paper p-2">
+              <Seg
+                value={layout}
+                onChange={(v) => setLayout(v as Layout)}
+                options={[
+                  { v: 'numeral', l: 'Numeral' },
+                  { v: 'stamp', l: 'Stamp' },
+                  { v: 'ticket', l: 'Ticket' },
+                ]}
+              />
+              <Seg
+                value={bg}
+                onChange={(v) => setBg(v as Bg)}
+                options={[
+                  { v: 'photo', l: 'Photo' },
+                  { v: 'transparent', l: 'Transparent' },
+                ]}
+              />
+            </div>
 
-              <div className="flex flex-col gap-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="micro-label tracking-[0.16em] text-accent-ink">READ TODAY</div>
-                    <div className="tabular text-ink" style={{ fontSize: 88, lineHeight: '0.88', letterSpacing: '-0.05em' }}>{heroVerses}</div>
-                    <div className="mt-1 text-base font-extrabold tracking-[0.1em] text-muted">VERSES</div>
-                  </div>
-                  <div className="shrink-0" style={{ transform: 'rotate(4deg)' }}>
-                    <StickerStamp sticker={pulled} width={158} notch="var(--color-paper)" />
-                  </div>
-                </div>
-
-                <div className="flex gap-7">
-                  <CardStat label="MIN" value={String(m.duration_minutes ?? 0)} />
-                  {m.verses_per_hour != null ? <CardStat label="V/HR" value={Number(m.verses_per_hour).toFixed(1)} /> : null}
-                  <CardStat label="STREAK" value={String(streak)} />
-                </div>
-
-                <div className="rounded-2xl bg-accent-soft p-4">
-                  <div className="micro-label tracking-[0.1em] text-accent-ink">NOW READING</div>
-                  <div className="mt-1 line-clamp-2 text-lg font-extrabold leading-tight text-ink">{m.book_title}</div>
-                  {progressPct != null ? (
-                    <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink/10">
-                      <div className="h-full rounded-full bg-accent-ink" style={{ width: `${Math.min(100, progressPct)}%` }} />
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-base font-extrabold text-ink">@{authorName}</div>
-                <div className="micro-label mt-1 tracking-[0.16em] text-muted">PULLED {pulled.name.toUpperCase()}</div>
+            {/* Preview (checkerboard shows transparency) */}
+            <div
+              className="mt-3 flex justify-center rounded-2xl p-4"
+              style={
+                bg === 'transparent'
+                  ? {
+                      backgroundColor: '#E9E9E2',
+                      backgroundImage:
+                        'linear-gradient(45deg,#D2D2CA 25%,transparent 25%,transparent 75%,#D2D2CA 75%),linear-gradient(45deg,#D2D2CA 25%,transparent 25%,transparent 75%,#D2D2CA 75%)',
+                      backgroundSize: '16px 16px',
+                      backgroundPosition: '0 0,8px 8px',
+                    }
+                  : { backgroundColor: '#EDEDE6' }
+              }
+            >
+              <div
+                ref={cardRef}
+                style={{
+                  width: CARD_W,
+                  aspectRatio: '9 / 16',
+                  background: cardBg,
+                  color: INK,
+                  textShadow: shadow,
+                  overflow: 'hidden',
+                  position: 'relative',
+                }}
+              >
+                {layout === 'numeral' ? (
+                  <NumeralLayout m={m} verses={versesToday} streak={streak} handle={authorName} />
+                ) : layout === 'stamp' ? (
+                  <StampLayout m={m} verses={versesToday} pulled={pulled} odds={formatPct(odds[pulled.tier])} notch={notch} />
+                ) : (
+                  <TicketLayout m={m} verses={versesToday} streak={streak} handle={authorName} pulled={pulled} odds={formatPct(odds[pulled.tier])} notch={notch} />
+                )}
               </div>
             </div>
 
-            <div className="mt-3 flex gap-3">
+            <p className="mt-2 text-center text-xs text-faint">
+              {bg === 'transparent'
+                ? 'Transparent PNG. Drop it onto your own story background.'
+                : 'A complete image, ready to post.'}
+            </p>
+
+            <div className="mt-2 flex gap-3">
               {canShare ? (
                 <button onClick={share} disabled={busy} className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-paper transition hover:opacity-90 disabled:opacity-50">
                   {busy ? 'Preparing…' : 'Share'}
@@ -241,20 +278,154 @@ export function StickerShareModal({
   );
 }
 
+// ---------- shared bits ----------
+
+type Meta = FeedItem['metadata'];
+
+function progressOf(m: Meta): number | null {
+  return m.book_progress_pct != null ? Math.min(100, Math.round(m.book_progress_pct)) : null;
+}
+function vhrOf(m: Meta): string | null {
+  return m.verses_per_hour != null ? Number(m.verses_per_hour).toFixed(1) : null;
+}
+
+function Seg({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { v: string; l: string }[] }) {
+  return (
+    <div className="flex gap-1 rounded-full bg-surface-2 p-1">
+      {options.map((o) => (
+        <button
+          key={o.v}
+          onClick={() => onChange(o.v)}
+          className={
+            'flex-1 rounded-full px-3 py-1.5 text-[13px] font-bold transition ' +
+            (value === o.v ? 'bg-paper text-ink shadow-sm' : 'text-muted hover:text-ink')
+          }
+        >
+          {o.l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Mono({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
+  return <div style={{ fontFamily: MONO, ...style }}>{children}</div>;
+}
+
+// A compact postage stamp for the overlays; notch color punches the perforation
+// holes (transparent for a transparent export, dark for the photo background).
+function OverlayStamp({ pulled, width, notch, rotate = 0 }: { pulled: Sticker; width: number; notch: string; rotate?: number }) {
+  return (
+    <div style={{ transform: rotate ? `rotate(${rotate}deg)` : undefined, filter: 'drop-shadow(0 8px 18px rgba(0,0,0,.3))', textShadow: 'none' }}>
+      <StickerStamp sticker={pulled} width={width} notch={notch} />
+    </div>
+  );
+}
+
+// ---------- 1 · Numeral ----------
+function NumeralLayout({ m, verses, streak, handle }: { m: Meta; verses: number; streak: number; handle: string }) {
+  const pct = progressOf(m);
+  const vhr = vhrOf(m);
+  return (
+    <div style={{ height: '100%', padding: 22, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
+      <VerseTag />
+      <div style={{ marginTop: 'auto' }}>
+        <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: ACCENT, fontWeight: 600 }}>READ TODAY</Mono>
+        <div style={{ fontSize: 76, fontWeight: 900, lineHeight: '.86', letterSpacing: '-.055em', color: ACCENT, marginTop: 6 }}>{verses}</div>
+        <Mono style={{ fontSize: 10, letterSpacing: '.2em', fontWeight: 600, marginTop: 4 }}>VERSES IN {m.duration_minutes ?? 0} MIN</Mono>
+        <Mono style={{ fontSize: 9, letterSpacing: '.16em', opacity: 0.75, marginTop: 6 }}>
+          {streak} DAY STREAK{vhr ? ` · ${vhr} V/HR` : ''}
+        </Mono>
+        {m.book_title ? <div style={{ fontSize: 15, fontWeight: 800, marginTop: 16 }}>{m.book_title}</div> : null}
+        {pct != null ? (
+          <>
+            <Mono style={{ fontSize: 9, letterSpacing: '.14em', opacity: 0.7, marginTop: 5 }}>{pct}% DONE</Mono>
+            <div style={{ height: 3, background: RULE, borderRadius: 99, marginTop: 8, overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: ACCENT }} />
+            </div>
+          </>
+        ) : null}
+        <Mono style={{ fontSize: 9, letterSpacing: '.16em', opacity: 0.75, marginTop: 14 }}>@{handle.toUpperCase()}</Mono>
+      </div>
+    </div>
+  );
+}
+
+// ---------- 2 · Stamp first ----------
+function StampLayout({ m, verses, pulled, odds, notch }: { m: Meta; verses: number; pulled: Sticker; odds: string; notch: string }) {
+  const pct = progressOf(m);
+  return (
+    <div style={{ height: '100%', padding: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, textAlign: 'center', boxSizing: 'border-box' }}>
+      <OverlayStamp pulled={pulled} width={Math.round(CARD_W * 0.6)} notch={notch} rotate={-3} />
+      <div>
+        <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: ACCENT, fontWeight: 600 }}>EARNED TONIGHT</Mono>
+        <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-.02em', marginTop: 8 }}>{pulled.name}</div>
+        <Mono style={{ fontSize: 9, letterSpacing: '.16em', opacity: 0.8, marginTop: 6 }}>{TIERS[pulled.tier].name.toUpperCase()} · {odds} CHANCE</Mono>
+        <div style={{ width: 34, height: 1, background: RULE, margin: '14px auto' }} />
+        {m.book_title ? <div style={{ fontSize: 15, fontWeight: 800 }}>{m.book_title}</div> : null}
+        <Mono style={{ fontSize: 9, letterSpacing: '.14em', opacity: 0.78, marginTop: 6, lineHeight: 1.8 }}>
+          {verses} VERSES · {m.duration_minutes ?? 0} MIN{pct != null ? <><br />{pct}% DONE</> : null}
+        </Mono>
+      </div>
+      <VerseTag center />
+    </div>
+  );
+}
+
+// ---------- 3 · Ticket strip ----------
+function TicketLayout({ m, verses, streak, handle, pulled, odds, notch }: { m: Meta; verses: number; streak: number; handle: string; pulled: Sticker; odds: string; notch: string }) {
+  const pct = progressOf(m);
+  return (
+    <div style={{ height: '100%', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 14, boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ width: 74, flex: 'none' }}>
+          <OverlayStamp pulled={pulled} width={74} notch={notch} />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: ACCENT, fontWeight: 600 }}>{TIERS[pulled.tier].name.toUpperCase()} · {odds}</Mono>
+          <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: '-.01em', marginTop: 5, lineHeight: 1.1 }}>{pulled.name}</div>
+        </div>
+      </div>
+      <div style={{ borderTop: `1px solid ${RULE}`, paddingTop: 14 }}>
+        {m.book_title ? <div style={{ fontSize: 15, fontWeight: 800 }}>{m.book_title}</div> : null}
+        {pct != null ? <Mono style={{ fontSize: 9, letterSpacing: '.14em', opacity: 0.72, marginTop: 5 }}>{pct}% DONE</Mono> : null}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+        <TicketStat value={String(verses)} label="VERSES" accent />
+        <TicketStat value={String(m.duration_minutes ?? 0)} label="MINUTES" />
+        <TicketStat value={String(streak)} label="DAY STREAK" />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <Mono style={{ fontSize: 9, letterSpacing: '.16em', opacity: 0.8 }}>@{handle.toUpperCase()}</Mono>
+        <VerseTag inline />
+      </div>
+    </div>
+  );
+}
+
+function TicketStat({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
+  return (
+    <div>
+      <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-.03em', lineHeight: 1, color: accent ? ACCENT : INK }}>{value}</div>
+      <Mono style={{ fontSize: 8, letterSpacing: '.16em', opacity: 0.75, marginTop: 4 }}>{label}</Mono>
+    </div>
+  );
+}
+
+function VerseTag({ center, inline }: { center?: boolean; inline?: boolean }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 7, justifyContent: center ? 'center' : 'flex-start', marginTop: inline ? 0 : undefined }}>
+      <div style={{ width: inline ? 7 : 9, height: inline ? 7 : 9, borderRadius: 3, background: ACCENT }} />
+      <Mono style={{ fontSize: 9, letterSpacing: '.22em', fontWeight: 600 }}>VERSE</Mono>
+    </div>
+  );
+}
+
 function Ctx({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
   return (
     <div>
       <div className={'text-2xl font-black ' + (accent ? 'text-accent-ink' : 'text-ink')}>{value}</div>
       <div className="micro-label mt-0.5 text-faint">{label}</div>
-    </div>
-  );
-}
-
-function CardStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <div className="tabular text-xl text-ink" style={{ letterSpacing: '-0.02em' }}>{value}</div>
-      <div className="micro-label mt-0.5 tracking-[0.14em] text-muted">{label}</div>
     </div>
   );
 }
