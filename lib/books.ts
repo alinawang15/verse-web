@@ -239,6 +239,26 @@ export async function getReadingBooks(userId: string): Promise<LibraryEntry[]> {
   return (data as any[]).map((row) => ({ ...row, book: row.book as Book })) as LibraryEntry[];
 }
 
+// Books you can log a session against: what you're reading plus your to-read
+// shelf (logging a want-to-read book starts it). Reading books come first.
+export async function getLoggableBooks(userId: string): Promise<LibraryEntry[]> {
+  const { data, error } = await supabase
+    .from('user_books')
+    .select(`
+      user_id, book_id, status, current_page, started_at, finished_at, total_time_minutes, average_pace,
+      book:books (id, title, author, total_pages, cover_url, isbn, open_library_key)
+    `)
+    .eq('user_id', userId)
+    .in('status', ['reading', 'want_to_read'])
+    .order('status', { ascending: true }); // 'reading' sorts before 'want_to_read'
+
+  if (error) {
+    console.warn('getLoggableBooks failed:', error.message);
+    return [];
+  }
+  return (data as any[]).map((row) => ({ ...row, book: row.book as Book })) as LibraryEntry[];
+}
+
 // Fallback pace used before the user has 3+ sessions. Kept in sync with the
 // SQL default in `get_user_reading_pace` so the first-session UX is consistent
 // whether the RPC responds or not.

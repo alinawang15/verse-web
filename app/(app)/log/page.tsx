@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import {
   searchOpenLibrary,
-  getReadingBooks,
+  getLoggableBooks,
   addToLibrary,
   coverUrl,
   type OpenLibraryResult,
@@ -26,6 +26,12 @@ export default function LogPage() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [mode, setMode] = useState<'timer' | 'manual'>('timer');
+  const [bookParam, setBookParam] = useState<string | null>(null);
+
+  // Deep link from a book page: /log?book=<id> pre-selects that book.
+  useEffect(() => {
+    setBookParam(new URLSearchParams(window.location.search).get('book'));
+  }, []);
 
   const onLogged = () => {
     qc.invalidateQueries({ queryKey: ['feed'] });
@@ -54,9 +60,9 @@ export default function LogPage() {
       </div>
 
       {mode === 'timer' ? (
-        <TimerFlow userId={user?.id} onLogged={onLogged} onSwitchManual={() => setMode('manual')} />
+        <TimerFlow userId={user?.id} bookParam={bookParam} onLogged={onLogged} onSwitchManual={() => setMode('manual')} />
       ) : (
-        <ManualFlow userId={user?.id} onLogged={onLogged} />
+        <ManualFlow userId={user?.id} bookParam={bookParam} onLogged={onLogged} />
       )}
     </div>
   );
@@ -68,14 +74,16 @@ function TimerFlow({
   userId,
   onLogged,
   onSwitchManual,
+  bookParam,
 }: {
   userId: string | undefined;
   onLogged: () => void;
   onSwitchManual: () => void;
+  bookParam: string | null;
 }) {
   const reading = useQuery({
     queryKey: ['reading-books', userId],
-    queryFn: () => getReadingBooks(userId!),
+    queryFn: () => getLoggableBooks(userId!),
     enabled: !!userId,
   });
 
@@ -85,8 +93,8 @@ function TimerFlow({
 
   const books = reading.data ?? [];
   const selected = useMemo(
-    () => books.find((b) => b.book_id === selectedId) ?? books[0] ?? null,
-    [books, selectedId]
+    () => books.find((b) => b.book_id === (selectedId ?? bookParam)) ?? books[0] ?? null,
+    [books, selectedId, bookParam]
   );
 
   if (reading.isLoading) {
@@ -114,7 +122,7 @@ function TimerFlow({
   return (
     <div className="mt-6">
       {/* Book selector */}
-      <p className="micro-label mb-3 text-faint">READING NOW</p>
+      <p className="micro-label mb-3 text-faint">ON YOUR SHELF</p>
       <div className="flex gap-3 overflow-x-auto pb-2">
         {books.map((entry) => {
           const active = selected?.book_id === entry.book_id;
@@ -362,8 +370,20 @@ type Selected = {
   olResult?: OpenLibraryResult;
 };
 
-function ManualFlow({ userId, onLogged }: { userId: string | undefined; onLogged: () => void }) {
+function ManualFlow({ userId, onLogged, bookParam }: { userId: string | undefined; onLogged: () => void; bookParam: string | null }) {
   const [selected, setSelected] = useState<Selected | null>(null);
+  const loggable = useQuery({
+    queryKey: ['reading-books', userId],
+    queryFn: () => getLoggableBooks(userId!),
+    enabled: !!userId && !!bookParam,
+  });
+
+  // Pre-select the deep-linked book so the form opens straight away.
+  useEffect(() => {
+    if (selected || !bookParam || !loggable.data) return;
+    const e = loggable.data.find((b) => b.book_id === bookParam);
+    if (e) setSelected({ bookId: e.book_id, title: e.book.title, author: e.book.author, coverUrl: e.book.cover_url, totalPages: e.book.total_pages });
+  }, [selected, bookParam, loggable.data]);
 
   return !selected ? (
     <BookPicker userId={userId} onPick={setSelected} />
@@ -389,7 +409,7 @@ function BookPicker({
 
   const reading = useQuery({
     queryKey: ['reading-books', userId],
-    queryFn: () => getReadingBooks(userId!),
+    queryFn: () => getLoggableBooks(userId!),
     enabled: !!userId,
   });
 
@@ -406,7 +426,7 @@ function BookPicker({
 
       {debounced.length < 3 && reading.data && reading.data.length > 0 ? (
         <div className="mt-6">
-          <p className="micro-label mb-3 text-faint">CURRENTLY READING</p>
+          <p className="micro-label mb-3 text-faint">ON YOUR SHELF</p>
           <div className="space-y-2">
             {reading.data.map((entry) => (
               <BookRow

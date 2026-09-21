@@ -294,7 +294,7 @@ export function StickerShareModal({
 
             <p className="mt-2 text-center text-xs text-faint">
               {bg === 'transparent'
-                ? 'Transparent PNG. Drop it onto your own story background.'
+                ? 'Transparent PNG. Save it, then add it as a photo sticker in your story. Sharing it straight to Instagram flattens the background to black.'
                 : photoUrl
                   ? 'Your photo, ready to post.'
                   : coverSrc
@@ -302,15 +302,32 @@ export function StickerShareModal({
                     : 'A complete image, ready to post.'}
             </p>
 
+            {/* For transparent, "Save" is primary (a direct share flattens it on
+                Instagram); for photo, "Share" is primary. */}
             <div className="mt-2 flex gap-3">
-              {canShare ? (
-                <button onClick={share} disabled={busy} className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-paper transition hover:opacity-90 disabled:opacity-50">
-                  {busy ? 'Preparing…' : 'Share'}
-                </button>
-              ) : null}
-              <button onClick={download} disabled={busy} className={'rounded-full border border-line bg-surface px-5 py-3 text-sm font-bold text-ink transition hover:bg-surface-2 disabled:opacity-50 ' + (canShare ? '' : 'flex-1')}>
-                {busy && !canShare ? 'Preparing…' : 'Download'}
-              </button>
+              {bg === 'transparent' ? (
+                <>
+                  <button onClick={download} disabled={busy} className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-paper transition hover:opacity-90 disabled:opacity-50">
+                    {busy ? 'Preparing…' : 'Save PNG'}
+                  </button>
+                  {canShare ? (
+                    <button onClick={share} disabled={busy} className="rounded-full border border-line bg-surface px-5 py-3 text-sm font-bold text-ink transition hover:bg-surface-2 disabled:opacity-50">
+                      Share
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {canShare ? (
+                    <button onClick={share} disabled={busy} className="flex-1 rounded-full bg-ink px-5 py-3 text-sm font-extrabold text-paper transition hover:opacity-90 disabled:opacity-50">
+                      {busy ? 'Preparing…' : 'Share'}
+                    </button>
+                  ) : null}
+                  <button onClick={download} disabled={busy} className={'rounded-full border border-line bg-surface px-5 py-3 text-sm font-bold text-ink transition hover:bg-surface-2 disabled:opacity-50 ' + (canShare ? '' : 'flex-1')}>
+                    {busy && !canShare ? 'Preparing…' : 'Download'}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ) : null}

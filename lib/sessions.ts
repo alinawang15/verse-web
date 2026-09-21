@@ -81,6 +81,19 @@ export async function logSession(input: LogSessionInput): Promise<{ ok: true } |
       .eq('user_id', userId)
       .eq('book_id', bookId)
       .lt('current_page', endPage);
+
+    // Auto-finish: reaching the last page marks the book finished. Finishing is
+    // never a manual toggle, so this is the only path to "finished".
+    const { data: bk } = await supabase.from('books').select('total_pages').eq('id', bookId).maybeSingle();
+    const total = (bk?.total_pages as number | null) ?? null;
+    if (total && endPage >= total) {
+      await supabase
+        .from('user_books')
+        .update({ status: 'finished', finished_at: new Date().toISOString() })
+        .eq('user_id', userId)
+        .eq('book_id', bookId)
+        .neq('status', 'finished');
+    }
   }
 
   return { ok: true };

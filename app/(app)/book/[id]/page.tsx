@@ -130,12 +130,14 @@ export default function BookPage() {
       {/* Actions */}
       <div className="mt-5 flex flex-wrap gap-2">
         <Link
-          href="/log"
+          href={`/log?book=${bookId}`}
           className="rounded-full bg-accent px-5 py-2.5 text-sm font-extrabold text-accent-fg transition hover:brightness-105"
         >
           Log a session
         </Link>
-        {(['reading', 'finished', 'want_to_read'] as UserBookStatus[]).map((s) => (
+        {/* Reading / Want to read are manual; "finished" is earned by reaching
+            the last page, so it is shown as a state, never a button. */}
+        {(['reading', 'want_to_read'] as UserBookStatus[]).map((s) => (
           <button
             key={s}
             onClick={() => setStatus(s)}
@@ -147,6 +149,11 @@ export default function BookPage() {
             {STATUS_LABEL[s]}
           </button>
         ))}
+        {ub?.status === 'finished' ? (
+          <span className="flex items-center gap-1.5 rounded-full border border-accent-ink bg-accent-soft px-4 py-2.5 text-sm font-bold text-ink">
+            <span aria-hidden>✓</span> Finished
+          </span>
+        ) : null}
         <button
           onClick={togglePrivacy}
           aria-pressed={isPrivate}
