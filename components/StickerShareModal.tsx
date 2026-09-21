@@ -43,6 +43,16 @@ export function StickerShareModal({
   const [busy, setBusy] = useState(false);
   const [layout, setLayout] = useState<Layout>('stamp');
   const [bg, setBg] = useState<Bg>('photo');
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPhotoUrl(typeof reader.result === 'string' ? reader.result : null);
+    reader.readAsDataURL(file);
+  };
 
   const versesToday = Math.round(m.verses ?? 0);
 
@@ -109,9 +119,19 @@ export function StickerShareModal({
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
   const isPhoto = bg === 'photo';
-  const cardBg = isPhoto ? '#151510' : 'transparent';
+  // Photo mode fills the card with a real image: the reader's own upload if they
+  // picked one, otherwise the book cover (proxied so it can export), with a dark
+  // scrim over it so the white text stays legible. Never a plain black block.
+  const coverSrc = m.book_cover_url ? `/api/img?u=${encodeURIComponent(m.book_cover_url)}` : null;
+  const photoSrc = photoUrl ?? coverSrc;
+  const scrim = 'linear-gradient(180deg, rgba(16,16,12,.30) 0%, rgba(16,16,12,.72) 100%)';
+  const cardBg = !isPhoto
+    ? 'transparent'
+    : photoSrc
+      ? `${scrim}, url("${photoSrc}") center / cover no-repeat`
+      : 'linear-gradient(160deg, #2A2A22, #14140E)';
   const shadow = isPhoto ? 'none' : '0 1px 10px rgba(0,0,0,0.5)';
-  const notch = isPhoto ? '#151510' : 'transparent';
+  const notch = 'transparent';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose}>
@@ -218,6 +238,23 @@ export function StickerShareModal({
               />
             </div>
 
+            {bg === 'photo' ? (
+              <div className="mt-2 flex items-center justify-center gap-3">
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  className="rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-bold text-ink transition hover:bg-surface-2"
+                >
+                  {photoUrl ? 'Change photo' : 'Use your photo'}
+                </button>
+                {photoUrl ? (
+                  <button onClick={() => setPhotoUrl(null)} className="text-xs font-bold text-muted transition hover:text-ink">
+                    Use book cover
+                  </button>
+                ) : null}
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
+              </div>
+            ) : null}
+
             {/* Preview (checkerboard shows transparency) */}
             <div
               className="mt-3 flex justify-center rounded-2xl p-4"
@@ -258,7 +295,11 @@ export function StickerShareModal({
             <p className="mt-2 text-center text-xs text-faint">
               {bg === 'transparent'
                 ? 'Transparent PNG. Drop it onto your own story background.'
-                : 'A complete image, ready to post.'}
+                : photoUrl
+                  ? 'Your photo, ready to post.'
+                  : coverSrc
+                    ? 'On your book cover. Tap “Use your photo” to change it.'
+                    : 'A complete image, ready to post.'}
             </p>
 
             <div className="mt-2 flex gap-3">
