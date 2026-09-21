@@ -94,13 +94,6 @@ export default function UserProfilePage() {
         <Stat label="SESSIONS" value={s ? String(s.total_sessions) : '-'} />
       </div>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-extrabold text-ink">Sticker collection</h2>
-        <div className="mt-3">
-          <StickerAlbum counts={stickers.data ?? {}} />
-        </div>
-      </section>
-
       <h2 className="mt-8 text-lg font-extrabold text-ink">Activity</h2>
       <div className="mt-3 max-w-2xl space-y-3">
         {feed.isLoading ? (
@@ -113,6 +106,13 @@ export default function UserProfilePage() {
           </p>
         )}
       </div>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-extrabold text-ink">Sticker collection</h2>
+        <div className="mt-3">
+          <StickerAlbum counts={stickers.data ?? {}} />
+        </div>
+      </section>
     </div>
   );
 }
