@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { FeedItem } from '@/lib/social';
 import { giveProps, removeProps } from '@/lib/social';
+import { getPrivateBookIds } from '@/lib/books';
 import { useAuth } from '@/lib/auth-context';
 import { formatVerses } from '@/lib/units';
 import { timeAgo } from '@/lib/time';
@@ -83,6 +84,15 @@ export function FeedCard({ item }: { item: FeedItem }) {
   const showCover = item.event_type !== 'streak_milestone';
   const canShareCard = item.event_type === 'session' && !!m.book_title;
 
+  // Only your own private-book activity reaches your feed (RLS hides it from
+  // everyone else); flag it so you know it is not visible to friends.
+  const privateIds = useQuery({
+    queryKey: ['private-books', user?.id],
+    queryFn: () => getPrivateBookIds(user!.id),
+    enabled: !!user && item.user_id === user.id && !!item.book_id,
+  });
+  const isPrivate = !!item.book_id && item.user_id === user?.id && (privateIds.data?.has(item.book_id) ?? false);
+
   // Patch every cached feed/thread so the propped state survives navigation.
   const patchCaches = (isPropped: boolean) => {
     qc.setQueriesData<FeedItem[] | undefined>({ predicate: (q) => ['feed', 'profile-feed'].includes(q.queryKey[0] as string) }, (old) =>
@@ -122,7 +132,18 @@ export function FeedCard({ item }: { item: FeedItem }) {
             </Link>{' '}
             {headline(item, name)}
           </div>
-          <div className="micro-label mt-1 text-faint">{timeAgo(item.created_at)}</div>
+          <div className="micro-label mt-1 flex items-center gap-1.5 text-faint">
+            <span>{timeAgo(item.created_at)}</span>
+            {isPrivate ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink/10 px-1.5 py-0.5 text-ink/70">
+                <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                Only you
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
 
