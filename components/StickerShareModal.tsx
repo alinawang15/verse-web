@@ -16,7 +16,9 @@ type Bg = 'photo' | 'transparent';
 
 const ACCENT = '#D6F84C';
 const INK = '#FBFBF7';
+const INK_DARK = '#1A1A17';
 const RULE = 'rgba(251,251,247,0.28)';
+const RULE_DARK = 'rgba(26,26,23,0.30)';
 const MONO = 'var(--font-mono)';
 
 // A fixed pixel width keeps the postage stamp (sized in px) proportional; the
@@ -43,6 +45,7 @@ export function StickerShareModal({
   const [busy, setBusy] = useState(false);
   const [layout, setLayout] = useState<Layout>('stamp');
   const [bg, setBg] = useState<Bg>('photo');
+  const [ink, setInk] = useState<'white' | 'black'>('white');
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -130,7 +133,18 @@ export function StickerShareModal({
     : photoSrc
       ? `${scrim}, url("${photoSrc}") center / cover no-repeat`
       : 'linear-gradient(160deg, #2A2A22, #14140E)';
-  const shadow = isPhoto ? 'none' : '0 1px 10px rgba(0,0,0,0.5)';
+  // Photo has a dark background, so text is always light there. Transparent
+  // lets the reader choose black ink for light story backgrounds.
+  const blackInk = !isPhoto && ink === 'black';
+  const inkColor = blackInk ? INK_DARK : INK;
+  const ruleColor = blackInk ? RULE_DARK : RULE;
+  // Lime pops on dark; on the black-text version it becomes a readable dark green.
+  const accentColor = blackInk ? '#4A5A0E' : ACCENT;
+  const shadow = isPhoto
+    ? 'none'
+    : blackInk
+      ? '0 1px 10px rgba(255,255,255,0.6)'
+      : '0 1px 10px rgba(0,0,0,0.5)';
   const notch = 'transparent';
 
   return (
@@ -255,6 +269,19 @@ export function StickerShareModal({
               </div>
             ) : null}
 
+            {bg === 'transparent' ? (
+              <div className="mt-2">
+                <Seg
+                  value={ink}
+                  onChange={(v) => setInk(v as 'white' | 'black')}
+                  options={[
+                    { v: 'white', l: 'White text' },
+                    { v: 'black', l: 'Black text' },
+                  ]}
+                />
+              </div>
+            ) : null}
+
             {/* Preview (checkerboard shows transparency) */}
             <div
               className="mt-3 flex justify-center rounded-2xl p-4"
@@ -276,11 +303,13 @@ export function StickerShareModal({
                   width: CARD_W,
                   aspectRatio: '9 / 16',
                   background: cardBg,
-                  color: INK,
+                  color: inkColor,
                   textShadow: shadow,
                   overflow: 'hidden',
                   position: 'relative',
-                }}
+                  ['--ov-accent' as string]: accentColor,
+                  ['--ov-rule' as string]: ruleColor,
+                } as React.CSSProperties}
               >
                 {layout === 'numeral' ? (
                   <NumeralLayout m={m} verses={versesToday} streak={streak} handle={authorName} />
@@ -376,8 +405,8 @@ function NumeralLayout({ m, verses, streak, handle }: { m: Meta; verses: number;
     <div style={{ height: '100%', padding: 22, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
       <VerseTag />
       <div style={{ marginTop: 'auto' }}>
-        <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: ACCENT, fontWeight: 600 }}>READ TODAY</Mono>
-        <div style={{ fontSize: 76, fontWeight: 900, lineHeight: '.86', letterSpacing: '-.055em', color: ACCENT, marginTop: 6 }}>{verses}</div>
+        <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: 'var(--ov-accent)', fontWeight: 600 }}>READ TODAY</Mono>
+        <div style={{ fontSize: 76, fontWeight: 900, lineHeight: '.86', letterSpacing: '-.055em', color: 'var(--ov-accent)', marginTop: 6 }}>{verses}</div>
         <Mono style={{ fontSize: 10, letterSpacing: '.2em', fontWeight: 600, marginTop: 4 }}>VERSES IN {m.duration_minutes ?? 0} MIN</Mono>
         <Mono style={{ fontSize: 9, letterSpacing: '.16em', opacity: 0.75, marginTop: 6 }}>
           {streak} DAY STREAK{vhr ? ` · ${vhr} V/HR` : ''}
@@ -386,8 +415,8 @@ function NumeralLayout({ m, verses, streak, handle }: { m: Meta; verses: number;
         {pct != null ? (
           <>
             <Mono style={{ fontSize: 9, letterSpacing: '.14em', opacity: 0.7, marginTop: 5 }}>{pct}% DONE</Mono>
-            <div style={{ height: 3, background: RULE, borderRadius: 99, marginTop: 8, overflow: 'hidden' }}>
-              <div style={{ width: `${pct}%`, height: '100%', background: ACCENT }} />
+            <div style={{ height: 3, background: 'var(--ov-rule)', borderRadius: 99, marginTop: 8, overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: 'var(--ov-accent)' }} />
             </div>
           </>
         ) : null}
@@ -404,10 +433,10 @@ function StampLayout({ m, verses, pulled, odds, notch }: { m: Meta; verses: numb
     <div style={{ height: '100%', padding: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, textAlign: 'center', boxSizing: 'border-box' }}>
       <OverlayStamp pulled={pulled} width={Math.round(CARD_W * 0.6)} notch={notch} rotate={-3} />
       <div>
-        <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: ACCENT, fontWeight: 600 }}>EARNED TONIGHT</Mono>
+        <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: 'var(--ov-accent)', fontWeight: 600 }}>EARNED TONIGHT</Mono>
         <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-.02em', marginTop: 8 }}>{pulled.name}</div>
         <Mono style={{ fontSize: 9, letterSpacing: '.16em', opacity: 0.8, marginTop: 6 }}>{TIERS[pulled.tier].name.toUpperCase()} · {odds} CHANCE</Mono>
-        <div style={{ width: 34, height: 1, background: RULE, margin: '14px auto' }} />
+        <div style={{ width: 34, height: 1, background: 'var(--ov-rule)', margin: '14px auto' }} />
         {m.book_title ? <div style={{ fontSize: 15, fontWeight: 800 }}>{m.book_title}</div> : null}
         <Mono style={{ fontSize: 9, letterSpacing: '.14em', opacity: 0.78, marginTop: 6, lineHeight: 1.8 }}>
           {verses} VERSES · {m.duration_minutes ?? 0} MIN{pct != null ? <><br />{pct}% DONE</> : null}
@@ -428,11 +457,11 @@ function TicketLayout({ m, verses, streak, handle, pulled, odds, notch }: { m: M
           <OverlayStamp pulled={pulled} width={74} notch={notch} />
         </div>
         <div style={{ minWidth: 0 }}>
-          <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: ACCENT, fontWeight: 600 }}>{TIERS[pulled.tier].name.toUpperCase()} · {odds}</Mono>
+          <Mono style={{ fontSize: 9, letterSpacing: '.2em', color: 'var(--ov-accent)', fontWeight: 600 }}>{TIERS[pulled.tier].name.toUpperCase()} · {odds}</Mono>
           <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: '-.01em', marginTop: 5, lineHeight: 1.1 }}>{pulled.name}</div>
         </div>
       </div>
-      <div style={{ borderTop: `1px solid ${RULE}`, paddingTop: 14 }}>
+      <div style={{ borderTop: '1px solid var(--ov-rule)', paddingTop: 14 }}>
         {m.book_title ? <div style={{ fontSize: 15, fontWeight: 800 }}>{m.book_title}</div> : null}
         {pct != null ? <Mono style={{ fontSize: 9, letterSpacing: '.14em', opacity: 0.72, marginTop: 5 }}>{pct}% DONE</Mono> : null}
       </div>
@@ -452,7 +481,7 @@ function TicketLayout({ m, verses, streak, handle, pulled, odds, notch }: { m: M
 function TicketStat({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
   return (
     <div>
-      <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-.03em', lineHeight: 1, color: accent ? ACCENT : INK }}>{value}</div>
+      <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-.03em', lineHeight: 1, color: accent ? 'var(--ov-accent)' : 'currentColor' }}>{value}</div>
       <Mono style={{ fontSize: 8, letterSpacing: '.16em', opacity: 0.75, marginTop: 4 }}>{label}</Mono>
     </div>
   );
@@ -461,7 +490,7 @@ function TicketStat({ value, label, accent }: { value: string; label: string; ac
 function VerseTag({ center, inline }: { center?: boolean; inline?: boolean }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, justifyContent: center ? 'center' : 'flex-start', marginTop: inline ? 0 : undefined }}>
-      <div style={{ width: inline ? 7 : 9, height: inline ? 7 : 9, borderRadius: 3, background: ACCENT }} />
+      <div style={{ width: inline ? 7 : 9, height: inline ? 7 : 9, borderRadius: 3, background: 'var(--ov-accent)' }} />
       <Mono style={{ fontSize: 9, letterSpacing: '.22em', fontWeight: 600 }}>VERSE</Mono>
     </div>
   );
