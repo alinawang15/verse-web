@@ -1,4 +1,4 @@
--- Reader's Almanac sticker collection. Run once in the Supabase SQL Editor.
+-- Reader's Almanac sticker collection.
 -- Stores which stickers each user has pulled and how many of each.
 -- Collections are readable by anyone (they show on profiles). Writes happen only
 -- through the pull_sticker() RPC, which draws the sticker server-side.

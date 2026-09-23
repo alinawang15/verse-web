@@ -1,4 +1,4 @@
--- Feedback table. Run once in the Supabase SQL Editor (idempotent).
+-- Feedback table.
 -- Stores in-app feedback submissions. Users can insert and read their own rows.
 
 create table if not exists public.feedback (

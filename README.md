@@ -52,8 +52,7 @@ components/          Reusable UI (AppShell, FeedCard, Avatar, Cover, ui/*,
 lib/                 Business logic + data access, ported from the iOS app
                      (stats, streaks, goals, social, books, sessions, blog,
                      stickers, sticker-store, ...)
-supabase/            Database schema, migrations, edge functions, and the
-                     feedback / stickers table setup
+supabase/            CLI config, migrations (the schema), edge functions
 content/blog/        Content-ops artifacts per keyword (link map, outline, article)
 docs/                Repo assets (README screenshot)
 proxy.ts            Supabase session refresh (Next 16 middleware convention)
@@ -87,14 +86,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Backend setup
 
-The app needs the database schema applied to your Supabase project. See
-[`SETUP.md`](./SETUP.md) for the full steps. In short:
-
-1. Paste [`supabase/schema.sql`](./supabase/schema.sql) into the Supabase SQL Editor and run it once (creates all tables, RLS, and RPCs).
-2. Run [`supabase/feedback.sql`](./supabase/feedback.sql) for the in-app feedback table.
-3. Run [`supabase/stickers.sql`](./supabase/stickers.sql) for the Reader's Almanac sticker collection.
-4. Run [`supabase/privacy.sql`](./supabase/privacy.sql) for the per-book privacy toggle (adds `is_private` and the RLS that hides private books from other users).
-5. For development, turn **Confirm email** off under Authentication, or configure custom SMTP for production.
+The schema lives in [`supabase/migrations/`](./supabase/migrations) and is
+applied with the Supabase CLI (`supabase link`, then `supabase db push`). See
+[`SETUP.md`](./SETUP.md) for the full steps, including regenerating
+`lib/database.types.ts` after a schema change and configuring email
+confirmation.
 
 ## Scripts
 

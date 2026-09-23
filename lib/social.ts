@@ -81,7 +81,7 @@ export async function getFeed(
 ): Promise<FeedItem[]> {
   const { data, error } = await supabase.rpc('get_activity_feed', {
     p_user_id: userId,
-    p_before: before ?? null,
+    p_before: before,
     p_limit: limit,
   });
   if (error) {

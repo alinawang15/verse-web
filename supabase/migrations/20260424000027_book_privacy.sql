@@ -1,8 +1,7 @@
 -- ============================================================================
 -- Per-book privacy: a reader can mark a book private so its reading activity
 -- is hidden from everyone else (shelf row, sessions, feed events), while still counting
--- toward their own totals. Paste this whole file into the Supabase SQL editor
--- and run it once. It is idempotent and safe to re-run.
+-- toward their own totals. Idempotent and safe to re-run.
 -- ============================================================================
 
 -- 1. The flag, on the per-user shelf row.

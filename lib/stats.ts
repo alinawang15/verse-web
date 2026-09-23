@@ -109,8 +109,9 @@ export async function getUserStats(
     console.warn('get_user_stats failed:', error.message);
     return empty;
   }
-  const row = Array.isArray(data) ? data[0] : data;
-  // Defensive fill: pre-migration RPCs may not return imported_session_count.
+  // Defensive fill: the deployed RPC doesn't return imported_session_count
+  // (only the unapplied bootstrap version did).
+  const row: Partial<UserStats> | undefined = Array.isArray(data) ? data[0] : data;
   return {
     ...empty,
     ...(row ?? {}),
