@@ -18,5 +18,8 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  // Send browser events through /monitoring on this domain so ad-blockers
+  // don't drop them. Excluded from the proxy matcher in proxy.ts.
+  tunnelRoute: "/monitoring",
   telemetry: false,
 });

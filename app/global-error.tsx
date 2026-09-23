@@ -13,7 +13,7 @@ export default function GlobalError({
   retry: () => void;
 }) {
   useEffect(() => {
-    if (!error.digest) Sentry.captureException(error);
+    Sentry.captureException(error, { tags: error.digest ? { digest: error.digest } : undefined });
   }, [error]);
 
   return (

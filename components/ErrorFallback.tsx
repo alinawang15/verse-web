@@ -16,9 +16,9 @@ type Props = {
 /** Fallback UI for route error boundaries (error.tsx files). */
 export function ErrorFallback({ error, retry, homeHref = '/', homeLabel = 'Go home' }: Props) {
   useEffect(() => {
-    // Errors from server rendering carry a digest and were already reported
-    // by onRequestError in instrumentation.ts; only report client errors here.
-    if (!error.digest) Sentry.captureException(error);
+    // Next.js catches this before Sentry's global handlers can. Server errors
+    // are also reported by onRequestError; the digest tag links the two.
+    Sentry.captureException(error, { tags: error.digest ? { digest: error.digest } : undefined });
   }, [error]);
 
   return (
