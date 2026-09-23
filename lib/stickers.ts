@@ -54,6 +54,9 @@ export function stickerNo(id: number): string {
  * Rarity weights for a pull, tilted by how much was read today and the streak.
  * Every 25 verses nudges Rare up; a 7-day streak adds a touch more. Legendary
  * and Secret move only a little. Mirrors the design's odds engine.
+ *
+ * Display only: the actual draw runs in the pull_sticker RPC
+ * (supabase/stickers.sql), which must use the same weights.
  */
 export function pullWeights(versesToday: number, streakDays: number): Record<Tier, number> {
   const rareBoost = 1 + Math.min(versesToday / 25, 6) * 0.04 + (streakDays >= 7 ? 0.06 : 0);
@@ -88,21 +91,4 @@ export function tierOdds(versesToday: number, streakDays: number): Record<Tier, 
 
 export function formatPct(n: number): string {
   return n >= 10 ? n.toFixed(0) + '%' : n >= 1 ? n.toFixed(1) + '%' : n.toFixed(2) + '%';
-}
-
-/** Draw one sticker: pick a tier by weight, then a random card in that tier. */
-export function drawSticker(versesToday: number, streakDays: number): Sticker {
-  const w = pullWeights(versesToday, streakDays);
-  const total = TIER_ORDER.reduce((a, k) => a + w[k], 0);
-  let r = Math.random() * total;
-  let tier: Tier = 'common';
-  for (const k of TIER_ORDER) {
-    r -= w[k];
-    if (r <= 0) {
-      tier = k;
-      break;
-    }
-  }
-  const pool = SET.filter((s) => s.tier === tier);
-  return pool[Math.floor(Math.random() * pool.length)];
 }

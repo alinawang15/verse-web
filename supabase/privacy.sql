@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Per-book privacy: a reader can mark a book private so its reading activity
--- is hidden from everyone else (sessions + feed events), while still counting
+-- is hidden from everyone else (shelf row, sessions, feed events), while still counting
 -- toward their own totals. Paste this whole file into the Supabase SQL editor
 -- and run it once. It is idempotent and safe to re-run.
 -- ============================================================================
@@ -50,6 +50,17 @@ create policy "feed_events readable to follower or self"
       )
       and (book_id is null or not public.book_is_private(user_id, book_id))
     )
+  );
+
+-- 5. user_books: the shelf row itself (status, progress, rating, and the
+--    is_private flag) must not be readable by others either, or a viewer could
+--    list exactly which books are private. The owner still sees every row.
+drop policy if exists "user_books readable by anyone" on public.user_books;
+drop policy if exists "user_books readable unless private" on public.user_books;
+create policy "user_books readable unless private"
+  on public.user_books for select using (
+    user_id = auth.uid()
+    or not is_private
   );
 
 notify pgrst, 'reload schema';

@@ -82,7 +82,9 @@ export function FeedCard({ item }: { item: FeedItem }) {
   const m = item.metadata;
   const name = item.display_name ?? item.username ?? 'Reader';
   const showCover = item.event_type !== 'streak_milestone';
-  const canShareCard = item.event_type === 'session' && !!m.book_title;
+  // The share sheet opens a sticker pack, which the server only grants for
+  // your own sessions.
+  const canShareCard = item.event_type === 'session' && !!m.book_title && item.user_id === user?.id;
 
   // Only your own private-book activity reaches your feed (RLS hides it from
   // everyone else); flag it so you know it is not visible to friends.

@@ -6,8 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { FeedItem } from '@/lib/social';
 import { useAuth } from '@/lib/auth-context';
 import { getStreak } from '@/lib/streaks';
-import { drawSticker, tierOdds, formatPct, TIERS, type Sticker } from '@/lib/stickers';
-import { recordStickerPull } from '@/lib/sticker-store';
+import { tierOdds, formatPct, TIERS, type Sticker } from '@/lib/stickers';
+import { pullSticker } from '@/lib/sticker-store';
 import { StickerStamp } from './StickerStamp';
 
 type Phase = 'sealed' | 'opening' | 'revealed';
@@ -43,6 +43,7 @@ export function StickerShareModal({
   const [pulled, setPulled] = useState<Sticker | null>(null);
   const [streak, setStreak] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [pullError, setPullError] = useState<string | null>(null);
   const [layout, setLayout] = useState<Layout>('stamp');
   const [bg, setBg] = useState<Bg>('photo');
   const [ink, setInk] = useState<'white' | 'black'>('white');
@@ -70,13 +71,20 @@ export function StickerShareModal({
   const open = () => {
     if (phase !== 'sealed' || !user) return;
     setPhase('opening');
-    setTimeout(async () => {
-      const card = drawSticker(versesToday, streak);
-      setPulled(card);
+    setPullError(null);
+    // Run the draw alongside the opening animation, but reveal no earlier
+    // than the animation finishes.
+    const minDelay = new Promise((r) => setTimeout(r, 780));
+    Promise.all([pullSticker(item.id), minDelay]).then(([res]) => {
+      if (!res.ok) {
+        setPullError('Couldn’t open the pack. Try again.');
+        setPhase('sealed');
+        return;
+      }
+      setPulled(res.sticker);
       setPhase('revealed');
-      const ok = await recordStickerPull(card.id);
-      if (ok) qc.invalidateQueries({ queryKey: ['stickers', user.id] });
-    }, 780);
+      qc.invalidateQueries({ queryKey: ['stickers', user.id] });
+    });
   };
 
   const render = async (): Promise<Blob | null> => {
@@ -227,6 +235,7 @@ export function StickerShareModal({
               {phase === 'opening' ? 'Opening…' : 'Break the seal'}
             </button>
           ) : null}
+          {pullError ? <p className="mt-2 text-center text-xs font-medium text-down">{pullError}</p> : null}
         </div>
 
         {/* Share card: pick a layout + background, then share/save */}

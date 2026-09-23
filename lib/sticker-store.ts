@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { getSticker, type Sticker } from './stickers';
 
 export type StickerCounts = Record<number, number>;
 
@@ -19,12 +20,17 @@ export async function getStickerCounts(userId: string): Promise<StickerCounts> {
   return out;
 }
 
-/** Persist a pull (atomic increment via RPC). */
-export async function recordStickerPull(stickerId: number): Promise<boolean> {
-  const { error } = await supabase.rpc('record_sticker_pull', { p_sticker_id: stickerId });
-  if (error) {
-    console.warn('recordStickerPull failed:', error.message);
-    return false;
-  }
-  return true;
+/**
+ * Open the sticker pack for one of the caller's own session feed events. The
+ * draw happens server-side in the pull_sticker RPC (supabase/stickers.sql);
+ * calling it again for the same event returns the same sticker.
+ */
+export async function pullSticker(
+  feedEventId: string
+): Promise<{ ok: true; sticker: Sticker } | { ok: false; message: string }> {
+  const { data, error } = await supabase.rpc('pull_sticker', { p_feed_event_id: feedEventId });
+  if (error) return { ok: false, message: error.message };
+  const sticker = getSticker(data as number);
+  if (!sticker) return { ok: false, message: 'Unknown sticker' };
+  return { ok: true, sticker };
 }
