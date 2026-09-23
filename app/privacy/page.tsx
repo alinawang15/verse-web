@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const UPDATED = 'March 2026';
+const UPDATED = 'September 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -73,6 +73,7 @@ export default function PrivacyPage() {
             <li><strong className="font-bold text-ink">Supabase</strong> hosts our database and handles authentication. Your account and reading data are stored there.</li>
             <li><strong className="font-bold text-ink">Open Library</strong> is queried to search for books and cover images when you add a title.</li>
             <li><strong className="font-bold text-ink">Google Fonts</strong> serves the typefaces used on the site.</li>
+            <li><strong className="font-bold text-ink">Sentry</strong> receives crash and error reports so we can fix bugs. Reports include technical details about the error and your browser, the page you were on, and your account ID, but not your email address.</li>
             <li>Our hosting provider serves the website itself.</li>
           </ul>
           <p>These providers process data only to provide their service to us, and we do not sell your personal information to anyone.</p>

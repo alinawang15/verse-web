@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
+import * as Sentry from '@sentry/nextjs';
 import { supabase } from './supabase';
 import { syncUserTimezone } from './streaks';
 
@@ -126,6 +127,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         void syncUserTimezone(next.user.id);
       }
       if (!active) return;
+      // Tag error reports with the user id only (no email or name).
+      Sentry.setUser(next?.user ? { id: next.user.id } : null);
       setSession(next);
       setProfile(nextProfile);
       setLoading(false);

@@ -84,6 +84,13 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Error tracking (optional)
+
+Errors are reported to [Sentry](https://sentry.io) when `NEXT_PUBLIC_SENTRY_DSN`
+is set; without it the SDK stays disabled, so local development sends nothing.
+For readable stack traces in production, also set `SENTRY_AUTH_TOKEN`,
+`SENTRY_ORG` and `SENTRY_PROJECT` in Vercel so the build uploads source maps.
+
 ## Backend setup
 
 The schema lives in [`supabase/migrations/`](./supabase/migrations) and is
@@ -108,7 +115,7 @@ npm test           # Vitest unit tests (lib/*.test.ts)
 Deployed on Vercel at [versereading.com](https://versereading.com) and connected
 to this GitHub repo, so pushes to `main` deploy automatically. The two
 `NEXT_PUBLIC_SUPABASE_*` variables must be set in the Vercel project's
-environment settings.
+environment settings, plus the Sentry variables above to enable error tracking.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, and build on
 every push and pull request.
