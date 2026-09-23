@@ -39,7 +39,7 @@ function CommentIcon() {
   );
 }
 
-function headline(item: FeedItem, name: string) {
+function headline(item: FeedItem) {
   const m = item.metadata;
   switch (item.event_type) {
     case 'session':
@@ -132,7 +132,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
             <Link href={`/user/${item.user_id}`} className="font-extrabold text-ink hover:underline">
               {name}
             </Link>{' '}
-            {headline(item, name)}
+            {headline(item)}
           </div>
           <div className="micro-label mt-1 flex items-center gap-1.5 text-faint">
             <span>{timeAgo(item.created_at)}</span>

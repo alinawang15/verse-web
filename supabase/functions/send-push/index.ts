@@ -72,7 +72,7 @@ function buildMessage(n: NotificationRow): { title: string; body: string } {
   }
 }
 
-Deno.serve(async (_req: Request) => {
+Deno.serve(async () => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });

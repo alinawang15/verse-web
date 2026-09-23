@@ -236,7 +236,7 @@ export async function getReadingBooks(userId: string): Promise<LibraryEntry[]> {
     console.warn('getReadingBooks failed:', error.message);
     return [];
   }
-  return (data as any[]).map((row) => ({ ...row, book: row.book as Book })) as LibraryEntry[];
+  return (data ?? []) as unknown as LibraryEntry[];
 }
 
 // Books you can log a session against: what you're reading plus your to-read
@@ -256,7 +256,7 @@ export async function getLoggableBooks(userId: string): Promise<LibraryEntry[]> 
     console.warn('getLoggableBooks failed:', error.message);
     return [];
   }
-  return (data as any[]).map((row) => ({ ...row, book: row.book as Book })) as LibraryEntry[];
+  return (data ?? []) as unknown as LibraryEntry[];
 }
 
 // Fallback pace used before the user has 3+ sessions. Kept in sync with the
@@ -341,7 +341,7 @@ export async function getLibrary(userId: string): Promise<LibraryEntry[]> {
     console.warn('getLibrary failed:', error.message);
     return [];
   }
-  return (data as any[]).map((row) => ({ ...row, book: row.book as Book })) as LibraryEntry[];
+  return (data ?? []) as unknown as LibraryEntry[];
 }
 
 /** Book ids the user has marked private. Returns an empty set if the privacy

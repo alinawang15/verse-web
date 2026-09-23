@@ -160,7 +160,10 @@ async function getRecommendationsViaDirectQuery(
   }
 
   const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  return (users ?? []).map((u: any) => {
+  type UserRow = Pick<RecommendedUser, 'id' | 'username' | 'display_name' | 'avatar_url' | 'bio'> & {
+    created_at: string | null;
+  };
+  return ((users ?? []) as UserRow[]).map((u) => {
     const createdMs = u.created_at ? Date.parse(u.created_at) : 0;
     return {
       id: u.id,
@@ -185,7 +188,7 @@ export async function getFollowingIds(userId: string): Promise<Set<string>> {
     console.warn('getFollowingIds failed:', error.message);
     return new Set();
   }
-  return new Set((data ?? []).map((r: any) => r.following_id));
+  return new Set(((data ?? []) as { following_id: string }[]).map((r) => r.following_id));
 }
 
 export async function getLeaderboard(

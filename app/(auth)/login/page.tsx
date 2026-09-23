@@ -7,21 +7,19 @@ import { useAuth } from '@/lib/auth-context';
 import { TextField } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
+import { useQueryParam } from '@/lib/useQueryParam';
 
 export default function LoginPage() {
   const router = useRouter();
   const { signIn, resendConfirmation, signingIn, error, session, profile, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [notice, setNotice] = useState<string | null>(null);
+  // An error passed back from the email-confirmation callback shows until the
+  // next submit replaces it (undefined = not yet replaced).
+  const callbackError = useQueryParam('error');
+  const [ownNotice, setNotice] = useState<string | null | undefined>(undefined);
+  const notice = ownNotice === undefined ? callbackError : ownNotice;
   const [resendNote, setResendNote] = useState<string | null>(null);
-
-  // Surface an error passed back from the email-confirmation callback.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const err = params.get('error');
-    if (err) setNotice(err);
-  }, []);
 
   // Already signed in → move along.
   useEffect(() => {

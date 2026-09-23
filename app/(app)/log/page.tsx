@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
@@ -18,6 +17,7 @@ import { useReadingTimer, formatElapsed, elapsedMinutes } from '@/lib/useReading
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
 import { Cover } from '@/components/Cover';
+import { useQueryParam } from '@/lib/useQueryParam';
 
 const FORMATS: SessionFormat[] = ['paperback', 'hardcover', 'kindle', 'audiobook', 'pdf'];
 
@@ -26,12 +26,8 @@ export default function LogPage() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [mode, setMode] = useState<'timer' | 'manual'>('timer');
-  const [bookParam, setBookParam] = useState<string | null>(null);
-
   // Deep link from a book page: /log?book=<id> pre-selects that book.
-  useEffect(() => {
-    setBookParam(new URLSearchParams(window.location.search).get('book'));
-  }, []);
+  const bookParam = useQueryParam('book');
 
   const onLogged = () => {
     qc.invalidateQueries({ queryKey: ['feed'] });
@@ -91,7 +87,7 @@ function TimerFlow({
   const timer = useReadingTimer();
   const [completing, setCompleting] = useState(false);
 
-  const books = reading.data ?? [];
+  const books = useMemo(() => reading.data ?? [], [reading.data]);
   const selected = useMemo(
     () => books.find((b) => b.book_id === (selectedId ?? bookParam)) ?? books[0] ?? null,
     [books, selectedId, bookParam]
@@ -371,24 +367,34 @@ type Selected = {
 };
 
 function ManualFlow({ userId, onLogged, bookParam }: { userId: string | undefined; onLogged: () => void; bookParam: string | null }) {
-  const [selected, setSelected] = useState<Selected | null>(null);
+  const [picked, setPicked] = useState<Selected | null>(null);
+  const [leftDeepLink, setLeftDeepLink] = useState(false);
   const loggable = useQuery({
     queryKey: ['reading-books', userId],
     queryFn: () => getLoggableBooks(userId!),
     enabled: !!userId && !!bookParam,
   });
 
-  // Pre-select the deep-linked book so the form opens straight away.
-  useEffect(() => {
-    if (selected || !bookParam || !loggable.data) return;
-    const e = loggable.data.find((b) => b.book_id === bookParam);
-    if (e) setSelected({ bookId: e.book_id, title: e.book.title, author: e.book.author, coverUrl: e.book.cover_url, totalPages: e.book.total_pages });
-  }, [selected, bookParam, loggable.data]);
+  // Pre-select the deep-linked book so the form opens straight away, until the
+  // reader backs out to pick a different one.
+  const deepLinked = useMemo((): Selected | null => {
+    if (!bookParam || leftDeepLink) return null;
+    const e = loggable.data?.find((b) => b.book_id === bookParam);
+    return e
+      ? { bookId: e.book_id, title: e.book.title, author: e.book.author, coverUrl: e.book.cover_url, totalPages: e.book.total_pages }
+      : null;
+  }, [bookParam, leftDeepLink, loggable.data]);
+  const selected = picked ?? deepLinked;
+
+  const back = () => {
+    setPicked(null);
+    setLeftDeepLink(true);
+  };
 
   return !selected ? (
-    <BookPicker userId={userId} onPick={setSelected} />
+    <BookPicker userId={userId} onPick={setPicked} />
   ) : (
-    <SessionForm selected={selected} userId={userId!} onBack={() => setSelected(null)} onLogged={onLogged} />
+    <SessionForm selected={selected} userId={userId!} onBack={back} onLogged={onLogged} />
   );
 }
 

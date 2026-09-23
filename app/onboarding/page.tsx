@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
+import { useQueryParam } from '@/lib/useQueryParam';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
 import { Cover } from '@/components/Cover';
@@ -26,10 +27,7 @@ export default function OnboardingPage() {
   const { session, user, profile, loading, updateProfile } = useAuth();
   const [step, setStep] = useState(0);
   // `?preview=1` lets an already-onboarded user re-walk the flow to review it.
-  const [preview, setPreview] = useState(false);
-  useEffect(() => {
-    setPreview(new URLSearchParams(window.location.search).has('preview'));
-  }, []);
+  const preview = useQueryParam('preview') !== null;
 
   useEffect(() => {
     if (loading) return;

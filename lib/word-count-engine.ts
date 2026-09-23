@@ -116,8 +116,8 @@ async function tryGoogleBooks(
       wordsPerPhysicalPage: wpp,
       source: 'api_google',
     };
-  } catch (e: any) {
-    console.warn('[word-count] google fetch failed:', e?.message);
+  } catch (e) {
+    console.warn('[word-count] google fetch failed:', (e as Error)?.message);
     return null;
   }
 }
@@ -186,8 +186,8 @@ async function tryOpenLibrary(isbn: string): Promise<EstimationResult | null> {
       wordsPerPhysicalPage: 250,
       source: 'api_openlibrary',
     };
-  } catch (e: any) {
-    console.warn('[word-count] openlibrary fetch failed:', e?.message);
+  } catch (e) {
+    console.warn('[word-count] openlibrary fetch failed:', (e as Error)?.message);
     return null;
   }
 }
@@ -234,13 +234,20 @@ export async function enrichBook(bookId: string, force = false): Promise<boolean
     .eq('id', bookId)
     .maybeSingle();
   if (!book) return false;
-  if (!force && (book as any).estimated_word_count != null) return true;
+  const row = book as {
+    isbn: string | null;
+    title: string;
+    author: string;
+    total_pages: number | null;
+    estimated_word_count: number | null;
+  };
+  if (!force && row.estimated_word_count != null) return true;
 
   const result = await estimateWordCount({
-    isbn: (book as any).isbn,
-    title: (book as any).title,
-    author: (book as any).author,
-    totalPages: (book as any).total_pages,
+    isbn: row.isbn,
+    title: row.title,
+    author: row.author,
+    totalPages: row.total_pages,
   });
 
   const { error } = await supabase

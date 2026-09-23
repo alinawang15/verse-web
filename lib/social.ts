@@ -103,7 +103,10 @@ export async function getFeedEvent(eventId: string, viewerId: string): Promise<F
     if (error) console.warn('getFeedEvent failed:', error.message);
     return null;
   }
-  const row = data as Record<string, any>;
+  const row = data as Omit<
+    FeedItem,
+    'username' | 'display_name' | 'avatar_url' | 'current_user_has_propped' | 'reflection'
+  >;
 
   // Fetch author + viewer's prop state separately (embeds on feed_events are
   // unreliable because it has two FKs into different tables).
@@ -231,7 +234,7 @@ export async function getComments(feedEventId: string): Promise<Comment[]> {
     console.warn('getComments failed:', error.message);
     return [];
   }
-  return (data as any[]).map((row) => ({ ...row, author: row.author ?? null })) as Comment[];
+  return ((data ?? []) as unknown as Comment[]).map((row) => ({ ...row, author: row.author ?? null }));
 }
 
 export async function addComment(
@@ -253,7 +256,8 @@ export async function addComment(
     console.warn('addComment failed:', error.message);
     return null;
   }
-  return { ...(data as any), author: (data as any).author ?? null } as Comment;
+  const row = data as unknown as Comment;
+  return { ...row, author: row.author ?? null };
 }
 
 // ---------- Follows ----------

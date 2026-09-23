@@ -438,9 +438,9 @@ export async function enrichCoversForUser(userId: string): Promise<{ updated: nu
     .select('book_id, book:books!inner(id, title, author, isbn, cover_url, open_library_key)')
     .eq('user_id', userId);
 
-  const missing = (data ?? [])
-    .map((r: any) => r.book as BookRow)
-    .filter((b) => b && !b.cover_url);
+  const missing = ((data ?? []) as unknown as { book: BookRow | null }[])
+    .map((r) => r.book)
+    .filter((b): b is BookRow => !!b && !b.cover_url);
 
   let updated = 0;
   const BATCH = 10;

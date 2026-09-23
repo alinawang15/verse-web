@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+
+const noopSubscribe = () => () => {};
 
 /**
  * Format a verse count for display. `<1 verse` avoids rendering `0 verses`
@@ -47,15 +49,14 @@ export function markVersesTooltipSeen(): void {
 
 /** React hook wrapper around the tooltip-seen flag. */
 export function useVersesTooltip() {
-  const [seen, setSeen] = useState(true);
-  useEffect(() => {
-    setSeen(hasSeenVersesTooltip());
-  }, []);
+  // Server snapshot is "seen" so the tooltip never flashes during SSR.
+  const stored = useSyncExternalStore(noopSubscribe, hasSeenVersesTooltip, () => true);
+  const [markedNow, setMarkedNow] = useState(false);
   return {
-    hasSeenVersesTooltip: seen,
+    hasSeenVersesTooltip: stored || markedNow,
     markTooltipSeen: () => {
       markVersesTooltipSeen();
-      setSeen(true);
+      setMarkedNow(true);
     },
   };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -14,18 +14,13 @@ export default function ProfileEditPage() {
   const qc = useQueryClient();
   const { user, profile, updateProfile } = useAuth();
 
-  const [displayName, setDisplayName] = useState('');
-  const [bio, setBio] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
+  // The (app) layout only renders once the profile has loaded, so it can seed
+  // the form directly.
+  const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
+  const [bio, setBio] = useState(profile?.bio ?? '');
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!profile) return;
-    setDisplayName(profile.display_name ?? '');
-    setBio(profile.bio ?? '');
-    setAvatarUrl(profile.avatar_url ?? '');
-  }, [profile]);
 
   const save = async () => {
     setSaving(true);

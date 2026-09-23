@@ -7,8 +7,9 @@ type Props = {
 // Book cover with a typographic fallback when no image is available.
 export function Cover({ url, title, className = '' }: Props) {
   if (url) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // Arbitrary remote URLs; next/image would need every host allowlisted.
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={url}
         alt={title ?? 'Book cover'}

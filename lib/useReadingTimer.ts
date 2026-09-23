@@ -16,8 +16,6 @@ export function useReadingTimer() {
 
   const startedAtRef = useRef<number | null>(null);
   const accumulatedRef = useRef(0);
-  const stateRef = useRef<TimerState>('idle');
-  stateRef.current = state;
 
   const compute = useCallback(() => {
     const base = accumulatedRef.current;
@@ -66,30 +64,24 @@ export function useReadingTimer() {
     setState('idle');
   }, []);
 
-  // Tick while running. Value is computed from timestamps, so a missed/throttled
-  // tick doesn't drift the display.
+  // While running: tick, and re-sync when the tab returns to the foreground.
+  // The value is computed from timestamps, so a missed/throttled tick doesn't
+  // drift the display. start/pause/resume already set elapsedMs on transition.
   useEffect(() => {
     if (state !== 'running') return undefined;
-    setElapsedMs(compute());
-    const id = setInterval(() => setElapsedMs(compute()), 500);
-    return () => clearInterval(id);
-  }, [state, compute]);
-
-  // Re-sync when the tab returns to foreground.
-  useEffect(() => {
-    const resync = () => {
-      if (stateRef.current === 'running') setElapsedMs(compute());
-    };
+    const resync = () => setElapsedMs(compute());
     const onVisible = () => {
       if (document.visibilityState === 'visible') resync();
     };
+    const id = setInterval(resync, 500);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', resync);
     return () => {
+      clearInterval(id);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', resync);
     };
-  }, [compute]);
+  }, [state, compute]);
 
   return { state, elapsedMs, start, pause, resume, stop, reset };
 }

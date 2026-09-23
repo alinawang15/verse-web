@@ -29,6 +29,14 @@ type BookRow = {
   isbn: string | null;
 };
 
+type GoogleVolumeInfo = {
+  title?: string;
+  categories?: string[];
+  pageCount?: number;
+  printedPageCount?: number;
+  dimensions?: { height?: string; width?: string };
+};
+
 type WordCountSource =
   | 'api_google'
   | 'api_openlibrary'
@@ -42,18 +50,6 @@ type EstimationResult = {
 };
 
 const FALLBACK_WPP = 250;
-const BINDING_WPP: Record<string, number> = {
-  'mass market paperback': 225,
-  paperback: 250,
-  'trade paperback': 275,
-  hardcover: 300,
-  hardback: 300,
-  'kindle edition': 250,
-  ebook: 250,
-  'e-book': 250,
-  'large print': 150,
-};
-
 // ========================================================================
 // HTTP entry point
 // ========================================================================
@@ -89,7 +85,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     for (let i = 0; i < books.length; i += batchSize) {
       const slice = books.slice(i, i + batchSize);
       const results = await Promise.all(
-        slice.map(async (b) => {
+        slice.map(async (b): Promise<{ id: string; ok: boolean; reason?: string }> => {
           try {
             const est = await estimate(b);
             const { error: upErr } = await supabase
@@ -112,7 +108,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (r.ok) ok += 1;
         else {
           failed += 1;
-          errors.push({ id: r.id, reason: (r as any).reason ?? 'unknown' });
+          errors.push({ id: r.id, reason: r.reason ?? 'unknown' });
         }
       }
       if (i + batchSize < books.length && batchDelayMs > 0) {
@@ -159,14 +155,10 @@ async function tryGoogle(book: BookRow): Promise<EstimationResult | null> {
       `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(book.isbn!)}`
     );
     if (!res.ok) return null;
-    const json: any = await res.json();
+    const json = (await res.json()) as { items?: { volumeInfo?: GoogleVolumeInfo }[] };
     const info = json?.items?.[0]?.volumeInfo;
     if (!info) return null;
-    const pageCount =
-      (info.printedPageCount as number) ??
-      (info.pageCount as number) ??
-      book.total_pages ??
-      null;
+    const pageCount = info.printedPageCount ?? info.pageCount ?? book.total_pages ?? null;
     if (!pageCount || pageCount <= 0) return null;
     const wpp = wppFromGoogle(info);
     const words = Math.round(pageCount * wpp);
@@ -181,7 +173,7 @@ async function tryGoogle(book: BookRow): Promise<EstimationResult | null> {
   }
 }
 
-function wppFromGoogle(info: any): number {
+function wppFromGoogle(info: GoogleVolumeInfo): number {
   const hay = `${info.title ?? ''} ${(info.categories ?? []).join(' ')}`.toLowerCase();
   if (hay.includes('large print') || hay.includes('large-print')) return 150;
   const h = parseCm(info?.dimensions?.height);
@@ -210,8 +202,8 @@ async function tryOpenLibrary(isbn: string): Promise<EstimationResult | null> {
       `https://openlibrary.org/search.json?isbn=${encodeURIComponent(isbn)}&fields=number_of_pages_median&limit=1`
     );
     if (!res.ok) return null;
-    const json: any = await res.json();
-    const pages: number | undefined = json?.docs?.[0]?.number_of_pages_median;
+    const json = (await res.json()) as { docs?: { number_of_pages_median?: number }[] };
+    const pages = json?.docs?.[0]?.number_of_pages_median;
     if (!pages || pages <= 0) return null;
     const words = pages * 250;
     return {
