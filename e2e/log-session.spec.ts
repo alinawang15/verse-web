@@ -64,7 +64,9 @@ test('a reader logs a session and sees it on their feed', async ({ page }) => {
 
   await page.goto(`/log?book=${seed.bookId}`);
   await page.getByRole('button', { name: 'Manual' }).click();
-  await expect(page.getByText(seed.title)).toBeVisible();
+  // The deep link pre-selects the book, so the session form opens directly.
+  await expect(page.getByText(seed.title, { exact: true }).first()).toBeVisible();
+  await expect(page.getByLabel('START PAGE')).toBeVisible();
 
   await page.getByLabel('START PAGE').fill('10');
   await page.getByLabel('END PAGE').fill('35');
