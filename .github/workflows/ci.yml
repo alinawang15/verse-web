@@ -29,6 +29,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm test
+
       # The Supabase URL/key fall back to placeholders when unset, which is
       # enough to compile and prerender; no secrets are needed here.
       - name: Build

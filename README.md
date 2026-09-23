@@ -100,6 +100,7 @@ npm run build      # production build
 npm run start      # serve the production build
 npm run lint       # eslint
 npm run typecheck  # generate Next route types + tsc
+npm test           # Vitest unit tests (lib/*.test.ts)
 ```
 
 ## Deployment
@@ -109,7 +110,7 @@ to this GitHub repo, so pushes to `main` deploy automatically. The two
 `NEXT_PUBLIC_SUPABASE_*` variables must be set in the Vercel project's
 environment settings.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, and build on
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, and build on
 every push and pull request.
 
 ## Content and SEO

@@ -230,17 +230,22 @@ export function roundToPreset(n: number): number {
 // RPC calls — avoids a round-trip when the user logs a session).
 // ============================================================================
 
+// Whole-day index of a local calendar date. Counting in UTC keeps every day
+// 24 hours long; subtracting local timestamps is off by one around DST changes.
+function calendarDay(year: number, month: number, day: number): number {
+  return Date.UTC(year, month, day) / 86400000;
+}
+
 /** Day-of-year as a 1-indexed integer. Jan 1 = 1. */
 export function dayOfYear(date: Date = new Date()): number {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - start.getTime();
-  return Math.max(1, Math.floor(diff / 86400000));
+  const y = date.getFullYear();
+  return calendarDay(y, date.getMonth(), date.getDate()) - calendarDay(y, 0, 0);
 }
 
 /** Days remaining in the current year (inclusive of today). */
 export function daysRemainingInYear(date: Date = new Date()): number {
-  const end = new Date(date.getFullYear(), 11, 31);
-  return Math.max(1, Math.ceil((end.getTime() - date.getTime()) / 86400000) + 1);
+  const y = date.getFullYear();
+  return calendarDay(y, 11, 31) - calendarDay(y, date.getMonth(), date.getDate()) + 1;
 }
 
 /** Categorical pace bucket — mirrors the SQL CASE in get_annual_goal_progress. */
