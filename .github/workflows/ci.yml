@@ -36,3 +36,52 @@ jobs:
       # enough to compile and prerender; no secrets are needed here.
       - name: Build
         run: npm run build
+
+  # Database security tests (pgTAP) and browser end-to-end tests, both against
+  # a throwaway local Supabase built from supabase/migrations. Never touches the
+  # real project.
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,edge-runtime
+
+      - name: Database tests (RLS + RPCs)
+        run: supabase test db
+
+      - name: Export local Supabase env
+        run: |
+          supabase status -o env \
+            | sed -E 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/; s/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/; s/^SERVICE_ROLE_KEY=/SUPABASE_SERVICE_ROLE_KEY=/' \
+            | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' \
+            | tr -d '"' >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - name: Build against local Supabase
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

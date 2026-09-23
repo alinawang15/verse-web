@@ -7,8 +7,14 @@
 // Deploy: supabase functions deploy send-push
 // Schedule (optional): supabase functions schedule send-push --cron "* * * * *"
 //
-// Required env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+// Required env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PUSH_WEBHOOK_SECRET
 // (Set via `supabase secrets set`.)
+//
+// Auth: every caller (the database webhook / cron job) must send
+//   x-webhook-secret: <PUSH_WEBHOOK_SECRET>
+// The anon key is a valid JWT, so verify_jwt alone would let any client drain
+// and mark the notification queue. Requests without the secret get a 401, and
+// the function refuses to run at all if the secret isn't configured.
 
 // @ts-expect-error — Deno-only import, resolved at deploy time.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -72,7 +78,24 @@ function buildMessage(n: NotificationRow): { title: string; body: string } {
   }
 }
 
-Deno.serve(async () => {
+// Constant-time comparison so the secret can't be recovered by timing.
+function secretsMatch(given: string, expected: string): boolean {
+  const a = new TextEncoder().encode(given);
+  const b = new TextEncoder().encode(expected);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= (a[i] ?? 0) ^ b[i];
+  return diff === 0;
+}
+
+Deno.serve(async (req: Request) => {
+  const expectedSecret = Deno.env.get('PUSH_WEBHOOK_SECRET');
+  if (!expectedSecret) {
+    return new Response(JSON.stringify({ error: 'PUSH_WEBHOOK_SECRET is not set' }), { status: 500 });
+  }
+  if (!secretsMatch(req.headers.get('x-webhook-secret') ?? '', expectedSecret)) {
+    return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401 });
+  }
+
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });

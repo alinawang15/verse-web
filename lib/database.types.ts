@@ -1158,6 +1158,20 @@ export type Database = {
           week_start: string
         }[]
       }
+      log_reading_session: {
+        Args: {
+          p_book_id: string
+          p_client_id: string
+          p_duration_minutes: number
+          p_end_page?: number
+          p_format?: string
+          p_is_live?: boolean
+          p_note?: string
+          p_rating?: number
+          p_start_page?: number
+        }
+        Returns: string
+      }
       next_reflection_question: {
         Args: { p_book_id: string; p_bucket: string; p_user_id: string }
         Returns: {
