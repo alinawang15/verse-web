@@ -5,8 +5,13 @@
 // next reader at the same milestone can be served instantly without paying
 // the API cost twice.
 //
+// Auth: requires a signed-in user's JWT (supabase.functions.invoke sends it).
+// The user is taken from that token, never from the body, and each user is
+// rate limited because a cache miss costs a Claude call.
+//
 // Body:
-//   { book_id: uuid, progress_percentage: number, user_id?: uuid }
+//   { book_id: uuid, progress_percentage: number }
+//   (a legacy `user_id` field from older clients is ignored)
 //
 // Returns:
 //   { question: { id, book_id, progress_bucket, question_text, source } }
@@ -19,6 +24,8 @@
 //      subjects (best-effort, no spoilers). Cache the question.
 //
 // Required env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY
+// Optional env: ANTHROPIC_MODEL (defaults to DEFAULT_ANTHROPIC_MODEL),
+//               REFLECTION_RATE_LIMIT_PER_HOUR (defaults to 20)
 
 // @ts-expect-error — Deno-only import, resolved at deploy time.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -39,7 +46,9 @@ type Question = {
   source: 'fallback' | 'ai';
 };
 
-const ANTHROPIC_MODEL = 'claude-sonnet-4-20250514';
+const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5';
+const ANTHROPIC_TIMEOUT_MS = 15_000;
+const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
 
@@ -59,7 +68,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ error: 'Missing ANTHROPIC_API_KEY' }, 500);
   }
 
-  let payload: { book_id?: string; progress_percentage?: number; user_id?: string };
+  const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+  // Identify the caller from their JWT. The anon key is also a valid JWT, so
+  // verify_jwt alone would let signed-out callers through; getUser rejects it.
+  const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  const { data: auth } = token ? await supabase.auth.getUser(token) : { data: { user: null } };
+  const userId = auth.user?.id;
+  if (!userId) {
+    return json({ error: 'Sign in required' }, 401);
+  }
+
+  let payload: { book_id?: string; progress_percentage?: number };
   try {
     payload = await req.json();
   } catch {
@@ -73,26 +93,39 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const bucket = bucketFor(pct);
-  const supabase = createClient(supabaseUrl, serviceKey);
 
   // 1. Try the cache: book-specific or fallback question the user hasn't seen.
-  if (payload.user_id) {
-    const { data, error } = await supabase.rpc('next_reflection_question', {
-      p_user_id: payload.user_id,
-      p_book_id: bookId,
-      p_bucket: bucket,
-    });
-    if (!error) {
-      const row = Array.isArray(data) ? data[0] : data;
-      if (row) {
-        return json({ question: row as Question });
-      }
-    } else {
-      console.warn('next_reflection_question rpc failed:', error.message);
+  const { data, error } = await supabase.rpc('next_reflection_question', {
+    p_user_id: userId,
+    p_book_id: bookId,
+    p_bucket: bucket,
+  });
+  if (!error) {
+    const row = Array.isArray(data) ? data[0] : data;
+    if (row) {
+      return json({ question: row as Question });
     }
+  } else {
+    console.warn('next_reflection_question rpc failed:', error.message);
   }
 
-  // 2. Cache miss — generate via Claude.
+  // 2. Cache miss — generate via Claude, which costs money, so rate limit it.
+  const limit = Number(Deno.env.get('REFLECTION_RATE_LIMIT_PER_HOUR') ?? 20);
+  const { data: allowed, error: limitErr } = await supabase.rpc('consume_rate_limit', {
+    p_user_id: userId,
+    p_bucket: 'generate-reflection-question',
+    p_limit: limit,
+    p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+  });
+  if (limitErr) {
+    // Fail closed: an unmetered path to the Claude API is the thing to avoid.
+    console.warn('consume_rate_limit failed:', limitErr.message);
+    return json({ error: 'Try again later' }, 503);
+  }
+  if (!allowed) {
+    return json({ error: 'Too many requests' }, 429);
+  }
+
   const { data: book, error: bookErr } = await supabase
     .from('books')
     .select('id, title, author, open_library_key')
@@ -110,6 +143,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     subjects,
     bucket,
     apiKey: anthropicKey,
+    model: Deno.env.get('ANTHROPIC_MODEL') || DEFAULT_ANTHROPIC_MODEL,
   });
 
   if (!questionText) {
@@ -169,7 +203,9 @@ function bucketFor(pct: number): Bucket {
 async function fetchOpenLibrarySubjects(key: string | null): Promise<string[]> {
   if (!key) return [];
   try {
-    const res = await fetch(`https://openlibrary.org${key}.json`);
+    const res = await fetch(`https://openlibrary.org${key}.json`, {
+      signal: AbortSignal.timeout(5_000),
+    });
     if (!res.ok) return [];
     const data = await res.json();
     const subjects = Array.isArray(data?.subjects) ? data.subjects : [];
@@ -186,8 +222,9 @@ async function generateQuestion(args: {
   subjects: string[];
   bucket: Bucket;
   apiKey: string;
+  model: string;
 }): Promise<string | null> {
-  const { title, author, subjects, bucket, apiKey } = args;
+  const { title, author, subjects, bucket, apiKey, model } = args;
   const subjectLine = subjects.length > 0 ? `Themes/subjects: ${subjects.join(', ')}.` : '';
 
   const stage = STAGE_GUIDANCE[bucket];
@@ -215,11 +252,12 @@ Write one reflection question.`;
         'anthropic-version': ANTHROPIC_VERSION,
       },
       body: JSON.stringify({
-        model: ANTHROPIC_MODEL,
+        model,
         max_tokens: 200,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
       }),
+      signal: AbortSignal.timeout(ANTHROPIC_TIMEOUT_MS),
     });
     if (!res.ok) {
       const body = await res.text();

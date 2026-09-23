@@ -132,14 +132,13 @@ export async function fetchReflectionQuestion(args: {
     console.warn('next_reflection_question failed:', error.message);
   }
 
-  // Cache miss → generate via edge function.
+  // Cache miss → generate via edge function (it reads the user from the JWT).
   const { data: gen, error: genErr } = await supabase.functions.invoke(
     'generate-reflection-question',
     {
       body: {
         book_id: args.bookId,
         progress_percentage: args.progressPercentage,
-        user_id: args.userId,
       },
     }
   );

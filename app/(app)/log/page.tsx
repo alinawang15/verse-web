@@ -12,7 +12,7 @@ import {
   type OpenLibraryResult,
   type LibraryEntry,
 } from '@/lib/books';
-import { logSession, type SessionFormat } from '@/lib/sessions';
+import { logSession, makeClientId, type SessionFormat } from '@/lib/sessions';
 import { useReadingTimer, formatElapsed, elapsedMinutes } from '@/lib/useReadingTimer';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/Field';
@@ -200,7 +200,6 @@ function TimerFlow({
         <CompletionModal
           entry={selected}
           durationMinutes={elapsedMinutes(timer.elapsedMs)}
-          userId={userId!}
           onClose={() => {
             setCompleting(false);
             timer.resume();
@@ -218,13 +217,11 @@ function TimerFlow({
 function CompletionModal({
   entry,
   durationMinutes,
-  userId,
   onClose,
   onSaved,
 }: {
   entry: LibraryEntry;
   durationMinutes: number;
-  userId: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -235,6 +232,8 @@ function CompletionModal({
   const [rating, setRating] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // One idempotency key per form, reused across retries of the same session.
+  const [clientId] = useState(makeClientId);
 
   const endInt = parseInt(endPage, 10);
   const pages = Number.isFinite(endInt) ? endInt - entry.current_page : null;
@@ -244,7 +243,7 @@ function CompletionModal({
     setSaving(true);
     setError(null);
     const res = await logSession({
-      userId,
+      clientId,
       bookId: entry.book_id,
       startPage: entry.current_page,
       endPage: endInt,
@@ -532,6 +531,8 @@ function SessionForm({
   const [rating, setRating] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // One idempotency key per form, reused across retries of the same session.
+  const [clientId] = useState(makeClientId);
 
   const pagesRead = useMemo(() => {
     const s = parseInt(startPage, 10);
@@ -558,7 +559,7 @@ function SessionForm({
     }
 
     const res = await logSession({
-      userId,
+      clientId,
       bookId,
       startPage: parseInt(startPage, 10),
       endPage: parseInt(endPage, 10),

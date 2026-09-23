@@ -50,3 +50,45 @@ account returns *"Email not confirmed."* Pick one:
 NEXT_PUBLIC_SUPABASE_URL=https://gkmrarmawnzanrbbuqyn.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
 ```
+
+## 4. Edge function secrets
+
+Both edge functions refuse to run without their secrets:
+
+```bash
+supabase secrets set PUSH_WEBHOOK_SECRET=$(openssl rand -hex 32)
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+# optional
+supabase secrets set ANTHROPIC_MODEL=claude-sonnet-5 REFLECTION_RATE_LIMIT_PER_HOUR=20
+supabase functions deploy send-push generate-reflection-question
+```
+
+- **send-push**: whatever calls it (the database webhook on `notifications`,
+  or a cron job) must send the header `x-webhook-secret: <PUSH_WEBHOOK_SECRET>`.
+  Add it under Database → Webhooks → *your hook* → HTTP Headers. Calls without
+  it get a 401.
+- **generate-reflection-question**: callers must be signed in (the user comes
+  from their JWT, not the request body) and are limited to
+  `REFLECTION_RATE_LIMIT_PER_HOUR` Claude generations per hour.
+
+## 5. Tests
+
+| Command | What it runs | Needs |
+|---|---|---|
+| `npm test` | Vitest unit tests (`lib/**/*.test.ts`) | nothing |
+| `npm run test:db` | pgTAP RLS/RPC tests (`supabase/tests/database`) | `supabase start` (Docker) |
+| `npm run test:e2e` | Playwright browser tests (`e2e/`) | `supabase start`, a build, and the env below |
+
+For the end-to-end tests, point the app at the **local** stack (the spec
+refuses to run against anything but localhost):
+
+```bash
+supabase start
+supabase status -o env   # copy API_URL, ANON_KEY, SERVICE_ROLE_KEY
+export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+export NEXT_PUBLIC_SUPABASE_ANON_KEY=<ANON_KEY>
+export SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY>
+npm run build && npx playwright install chromium && npm run test:e2e
+```
+
+CI runs all three on every push and PR (the `integration` job).
