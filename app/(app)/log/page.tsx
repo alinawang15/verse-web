@@ -167,19 +167,34 @@ function TimerFlow({
               <PlayIcon /> Start reading
             </button>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 onClick={() => timer.reset()}
-                className="rounded-full border border-line bg-surface px-6 py-3.5 font-bold text-muted transition hover:bg-surface-2"
+                className="rounded-full border border-line bg-surface px-5 py-3.5 font-bold text-muted transition hover:bg-surface-2"
               >
                 Cancel
               </button>
+              {timer.state === 'running' ? (
+                <button
+                  onClick={() => timer.pause()}
+                  className="flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3.5 font-bold text-ink transition hover:bg-surface-2"
+                >
+                  <PauseIcon /> Pause
+                </button>
+              ) : (
+                <button
+                  onClick={() => timer.resume()}
+                  className="flex items-center gap-2 rounded-full border border-accent-ink bg-accent-soft px-5 py-3.5 font-bold text-ink transition hover:brightness-105"
+                >
+                  <PlayIcon /> Resume
+                </button>
+              )}
               <button
                 onClick={() => {
                   timer.pause();
                   setCompleting(true);
                 }}
-                className="rounded-full bg-accent px-8 py-3.5 text-lg font-extrabold text-accent-fg transition hover:brightness-105"
+                className="rounded-full bg-accent px-6 py-3.5 text-lg font-extrabold text-accent-fg transition hover:brightness-105"
               >
                 Finish
               </button>
@@ -350,6 +365,15 @@ function PlayIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
       <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
     </svg>
   );
 }
